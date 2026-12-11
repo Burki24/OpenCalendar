@@ -2,6 +2,7 @@
 
 ## Neu
 
+- Unter **Spenden / Schenkung** öffnet das PayPal-Logo in jeder Instanzkonfiguration die PayPal.Me-Seite des Autors.
 - Lokale Symcon-Kalender lassen sich ohne externes Konto nutzen; eigene Termine bleiben lokal und können als ICS-Datei exportiert werden.
 
 - Microsoft-365-Kalender können eine Microsoft-To-Do-Liste auswählen. Neue Aufgabentermine werden dort als native Aufgaben gespeichert und mit ihrem Erledigungsstatus angezeigt. Achtung: Bestehende kalenderbasierte Aufgabentermine werden nicht automatisch übernommen; für die Funktion ist die Microsoft-Berechtigung `Tasks.ReadWrite` erforderlich.

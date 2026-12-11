@@ -1,6 +1,8 @@
 {
     "translations": {
         "de": {
+            "Donations": "Spenden / Schenkung",
+            "You can support the author with a voluntary contribution via PayPal.": "Wenn du den Autor unterstützen möchtest, kannst du freiwillig per PayPal spenden.",
             "Calendar": "Kalender",
             "Active": "Aktiv",
             "This is a local Symcon calendar. It has no external connection or synchronization. Events are stored permanently in this instance and must be included in backups.": "Dies ist ein lokaler Symcon-Kalender. Er hat keine externe Verbindung und keine Synchronisierung. Termine werden dauerhaft in dieser Instanz gespeichert und müssen in Backups berücksichtigt werden.",

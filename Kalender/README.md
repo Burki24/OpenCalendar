@@ -369,3 +369,7 @@ Schreibkonflikt | Kalender erneut synchronisieren; der ETag-Schutz verhindert da
 Der native Symcon-Debug zeigt deutsche Meldungen mit Funktion, Zeile, Vorgang
 und Ergebnis sowie Aktionen und Schnittstellenübergaben. Private Inhalte und
 Zugangsdaten bleiben geschützt. Details und Abnahme: [Debug-Aufbau](../docs/DEBUG_OUTPUT.md).
+
+## Spenden
+
+In der Instanzkonfiguration öffnet das PayPal-Logo unter **Spenden / Schenkung** die PayPal.Me-Seite des Autors.

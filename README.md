@@ -405,6 +405,8 @@ Zugangsdaten bleiben geschützt. Details und Abnahme: [Debug-Aufbau](docs/DEBUG_
 
 ## Spenden
 
+In der Instanzkonfiguration öffnet das PayPal-Logo unter **Spenden / Schenkung** die PayPal.Me-Seite des Autors.
+
 Mit einer freiwilligen Spende kannst du die Weiterentwicklung dieses Projekts unterstützen.
 
 [![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://www.paypal.me/BurkhardKneiseler)
