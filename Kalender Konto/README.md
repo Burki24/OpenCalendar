@@ -122,6 +122,11 @@ als beschreibbar erkannt; `reader` wird schreibgeschützt angeboten.
 `freeBusyReader`-Einträge werden nicht angelegt, weil sie keine Termindetails
 liefern.
 
+Beim Synchronisieren von Terminen übernimmt OpenCalendar vollständige Einträge
+direkt aus der Google-Terminliste. Nur bei unvollständigen Einträgen fragt es
+den einzelnen Termin nach. Bei einem [Google-Abfragelimit](../Kalender/README.md#google-abfragelimit)
+meldet die betroffene Kalenderinstanz den Fehler.
+
 In beschreibbaren Google-Kalendern können bestehende Termine auch zwischen
 Uhrzeit und ganztägig umgestellt werden.
 

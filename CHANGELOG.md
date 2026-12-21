@@ -19,6 +19,8 @@
 
 ## Fixes
 
+- Google-Kalender benötigen beim Synchronisieren weniger Abfragen. Bei einem vorübergehenden Abfragelimit wiederholt OpenCalendar den Lesezugriff höchstens einmal. Mit nutzbarem Cache erscheint Status 202 erst nach drei gedrosselten Synchronisationen in Folge. Das Symcon-Meldungslog weist auf das Limit hin.
+
 - Bereits gespeicherte lokale Kalenderfarben im älteren Hexformat bleiben beim Lesen und im Farbformular erhalten, ohne die gespeicherte Einstellung automatisch zu überschreiben.
 - CalDAV-Termine werden bei unterschiedlich kodierten Ressourcenadressen nicht mehr doppelt aus dem Cache übernommen.
 - Verschobene IPSView-Ausgabeobjekte behalten ihre Identität; eingebettete Ansichten und Apps ermitteln den Aktionsendpunkt wieder zuverlässig und zeigen Speicherfehler im Dialog an.

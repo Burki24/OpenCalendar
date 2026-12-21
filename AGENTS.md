@@ -40,7 +40,7 @@ Lies zuerst `../SymconDevelopment/AGENTS.md` und die für die Aufgabe relevanten
 
 - Der lokale Gesamteinstieg ist `php tests/run.php`. Er umfasst Provider- und Datenflusslogik, Synchronisation und Wiederherstellung, Wiederholungsregeln und Zeitzonen, Aufgaben, öffentliche APIs, Visualisierung, JavaScript, Helper-Integrität, PHPDoc und Symcon-Strict-Prüfungen.
 - Führe bei Änderungen zuerst den kleinsten betroffenen PHP-, JavaScript- oder Integrationstest und anschließend `php tests/run.php` aus. Netzwerk- und OAuth-Tests dürfen keine realen Konten oder Zugangsdaten voraussetzen, sofern nicht ausdrücklich eine Praxisabnahme beauftragt ist.
-- Verbindliche CI-Checks sind `tests` und `style` aus `Symcon_ModuleCI` v1.0.0. Die maßgebliche CI-Testplattform verwendet PHP 8.5 mit `curl` und `dom`.
+- Die verbindlichen CI-Checks verwenden `Symcon_ModuleCI/php-tests@v1.0.0` für `tests` und `Symcon_ModuleCI/style@v1.2.0` für `style`. Die maßgebliche CI-Testplattform verwendet PHP 8.5 mit `curl` und `dom`.
 - Stub- und Offline-Tests ersetzen keine erforderliche Praxisprüfung gegen den betroffenen Kalenderanbieter. Reale Schreib-, Lösch-, OAuth-, Serien-, Aufgaben- und Wiederherstellungsabläufe werden bei entsprechendem Änderungsrisiko zusätzlich mit einem dafür vorgesehenen Testkonto abgenommen.
 - Neue Testhilfen werden nicht dupliziert. Nutze die vorhandenen Fixtures, Provider-Fakes, Symcon-Stubs sowie die etablierten PHP-, Python-, Node- und CalDAV-Testeinstiege.
 

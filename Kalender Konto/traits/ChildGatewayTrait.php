@@ -12,6 +12,8 @@ use IPSKalender\CalendarProviderInterface;
 use IPSKalender\GoogleCalendarIncrementalSync;
 use IPSKalender\GoogleCalendarOriginPolicy;
 use IPSKalender\GoogleCalendarProvider;
+use IPSKalender\GoogleCalendarProviderException;
+use IPSKalender\GoogleCalendarRateLimitException;
 use IPSKalender\ICalendarRecurrence;
 use IPSKalender\MicrosoftCalendarDebugHttpClient;
 use IPSKalender\MicrosoftCalendarIncrementalSync;
@@ -22,6 +24,7 @@ use IPSKalender\RecurringCalendarProviderInterface;
 
 require_once __DIR__ . '/../../libs/CalDAVIncrementalSync.php';
 require_once __DIR__ . '/../../libs/GoogleCalendarIncrementalSync.php';
+require_once __DIR__ . '/../../libs/GoogleCalendarRateLimitException.php';
 require_once __DIR__ . '/../../libs/MicrosoftCalendarDebugHttpClient.php';
 require_once __DIR__ . '/../../libs/MicrosoftCalendarIncrementalSync.php';
 require_once __DIR__ . '/../../libs/MicrosoftGraphOriginPolicy.php';
@@ -103,7 +106,10 @@ trait KalenderKontoChildGatewayTrait
                     false,
                     isset($operation) ? $operation : '',
                     isset($requestID) ? $requestID : '',
-                    null,
+                    ($operation ?? '') === 'BeginEventsTransfer'
+                        && $exception instanceof GoogleCalendarProviderException && $exception->isRateLimit()
+                        ? ['ErrorType' => GoogleCalendarRateLimitException::ERROR_TYPE]
+                        : null,
                     $exception instanceof JsonException
                         ? $this->Translate('Invalid JSON data.')
                         : $this->translateErrorMessage($exception->getMessage())

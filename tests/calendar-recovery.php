@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/helper/DebugFlowHelper.php';
 
 use IPSKalender\CalendarEventRecurrence;
+use IPSKalender\CalendarHttpResponse;
+use IPSKalender\GoogleCalendarProviderException;
 
 require_once __DIR__ . '/stubs/autoload.php';
 require_once dirname(__DIR__) . '/Kalender/module.php';
@@ -26,8 +28,37 @@ final class RecoveryGateway
         checkPendingTaskForChild as public check;
     }
 
+    use \Burki24\SymconModuleHelper\DataFlowHelper;
+
+    private const DATA_ID_FROM_CHILD = '{4E535B1D-69C7-AC77-1372-0282B21BAEC9}';
+
     public int $httpStatus = 200;
     public ?array $event = null;
+
+    private function ReadPropertyInteger(string $name): int
+    {
+        return 2;
+    }
+
+    private function getProviderName(int $provider): string
+    {
+        return 'Google Calendar';
+    }
+
+    private function translateErrorMessage(string $message): string
+    {
+        return $message;
+    }
+
+    private function beginEventsTransferForChild(array $request): array
+    {
+        throw GoogleCalendarProviderException::fromResponse(new CalendarHttpResponse(
+            403,
+            [],
+            '{"error":{"message":"Quota exceeded for consumer private-project","errors":[{"reason":"quotaExceeded"}]}}',
+            ''
+        ));
+    }
 
     private function resolveCalendar(string $calendarId): array
     {
@@ -55,6 +86,9 @@ final class RecoveryCalendar extends Calendar
     public array $requests = [];
     public array $items = [];
     public bool $failReads = false;
+    public bool $rateLimited = false;
+    public int $status = IS_ACTIVE;
+    public array $warnings = [];
     public bool $failWrites = false;
     public bool $incremental = false;
     public array $pendingResult = ['known' => false];
@@ -122,6 +156,18 @@ final class RecoveryCalendar extends Calendar
 
     protected function SetStatus(int $Status): bool
     {
+        $this->status = $Status;
+        return true;
+    }
+
+    protected function GetStatus(): int
+    {
+        return $this->status;
+    }
+
+    protected function LogMessage(string $Message, int $Type): bool
+    {
+        $this->warnings[] = [$Message, $Type];
         return true;
     }
 
@@ -130,6 +176,9 @@ final class RecoveryCalendar extends Calendar
         $request = json_decode($Data, true, 512, JSON_THROW_ON_ERROR);
         $this->requests[] = $request;
         $operation = $request['Operation'];
+        if ($this->rateLimited && $operation === 'BeginEventsTransfer') {
+            return (new RecoveryGateway())->ForwardData($Data);
+        }
         if ($operation === 'UpdateEvent') {
             ++$this->updateCount;
         }
@@ -180,6 +229,38 @@ $check = static function (bool $condition, string $message) use (&$failures): vo
         $failures[] = $message;
     }
 };
+
+$limited = new RecoveryCalendar(9091);
+$limited->items = [recoveryEvent('cached', 'Cached event')];
+$check($limited->Synchronize(), 'The rate-limit baseline must synchronize.');
+$cached = $limited->GetEvents();
+$limited->attributes['LastSynchronization'] -= 60;
+$previous = $limited->attributes['LastSynchronization'];
+$limited->rateLimited = true;
+foreach ([IS_ACTIVE, IS_ACTIVE, 202] as $expectedStatus) {
+    $check(!$limited->Synchronize() && $limited->status === $expectedStatus, 'Only the third consecutive Google limit should set 202 with a valid cache.');
+    $check($limited->GetEvents() === $cached && $limited->attributes['LastSynchronization'] === $previous
+        && $limited->attributes['IncrementalSyncToken'] === 'delta-next', 'Throttling must preserve data, timestamp and sync token.');
+}
+$check(array_column($limited->warnings, 1) === [KL_WARNING, KL_WARNING] && $limited->attributes['LastError'] !== ''
+    && !str_contains(json_encode([$limited->warnings, $limited->attributes['LastError']]), 'private-project'), 'Quota diagnostics must be visible and safe.');
+$limited->rateLimited = false;
+$check($limited->Synchronize() && $limited->status === IS_ACTIVE && $limited->attributes['LastError'] === '', 'A successful sync must clear the limit.');
+$limited->rateLimited = true;
+$check(!$limited->Synchronize() && $limited->status === IS_ACTIVE, 'Successful synchronization must reset the failure count.');
+$limited->attributes['CachedEvents'] = 'corrupt';
+$check(!$limited->Synchronize() && $limited->status === 202, 'A corrupt cache must not mask a rate limit.');
+$limited->ClearCache();
+$limited->status = IS_ACTIVE;
+$check(!$limited->Synchronize() && $limited->status === 202, 'Without a cache, a quota failure must set 202 immediately.');
+
+$limited->rateLimited = false;
+$limited->items = [];
+$check($limited->Synchronize(), 'A successful empty Google calendar must be cacheable.');
+$limited->rateLimited = true;
+$check(!$limited->Synchronize() && $limited->status === IS_ACTIVE, 'An empty synchronized cache is valid.');
+$limited->attributes['IncrementalSyncWindowEnd'] = time() - 1;
+$check(!$limited->Synchronize() && $limited->status === 202, 'An expired window cannot mask a quota failure.');
 
 // A remote deletion is irreversible even if the following refresh fails.
 $calendar = new RecoveryCalendar(9091);

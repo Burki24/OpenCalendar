@@ -15,6 +15,7 @@ use IPSKalender\CalendarEventCounter;
 use IPSKalender\CalendarEventRecurrence;
 use IPSKalender\CalendarRecurrenceRule;
 use IPSKalender\CalendarTaskEvent;
+use IPSKalender\GoogleCalendarRateLimitException;
 use IPSKalender\LocalCalendarProvider;
 use IPSKalender\MicrosoftTodoTaskProjection;
 use IPSKalender\SynchronizationSchedule;
@@ -30,6 +31,7 @@ require_once __DIR__ . '/../libs/CalDAVResourceIdentity.php';
 require_once __DIR__ . '/../libs/CalendarEventRecurrence.php';
 require_once __DIR__ . '/../libs/CalendarRecurrenceRule.php';
 require_once __DIR__ . '/../libs/CalendarTaskEvent.php';
+require_once __DIR__ . '/../libs/GoogleCalendarRateLimitException.php';
 require_once __DIR__ . '/../libs/LocalCalendarProvider.php';
 require_once __DIR__ . '/../libs/MicrosoftTodoTaskProjection.php';
 require_once __DIR__ . '/../libs/SynchronizationSchedule.php';
@@ -55,6 +57,7 @@ class Calendar extends IPSModuleStrict
     private const STATUS_SYNCHRONIZATION_FAILED = 202;
     private const STATUS_INVALID_RESPONSE = 203;
     private const STATUS_WRITE_CONFLICT = 204;
+    private const GOOGLE_RATE_LIMIT_THRESHOLD = 3;
 
     private const ANNIVERSARY_TYPE_BIRTHDAY = 'birthday';
     private const ANNIVERSARY_TYPE_ANNIVERSARY = 'anniversary';
@@ -102,6 +105,7 @@ class Calendar extends IPSModuleStrict
             // Original calendar objects, never part of the disposable event cache.
             $this->RegisterAttributeString('LocalCalendarResources', '{}');
             $this->RegisterAttributeInteger('LastSynchronization', 0);
+            $this->RegisterAttributeInteger('GoogleRateLimitFailures', 0);
             $this->RegisterAttributeString('LastError', '');
             $this->RegisterAttributeString('IncrementalSyncToken', '');
             $this->RegisterAttributeInteger('IncrementalSyncWindowStart', 0);
@@ -539,6 +543,7 @@ class Calendar extends IPSModuleStrict
                 $events = $this->rollForwardTaskEvents($this->requestEvents());
                 $this->storeEvents($events);
                 $taskCount = $this->synchronizeMicrosoftTasksSafely();
+                $this->resetGoogleRateLimitFailures();
                 $this->WriteAttributeString('LastError', '');
                 $this->SetStatus(IS_ACTIVE);
                 $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'AKTION', 'Kalendersynchronisation abgeschlossen.', [
@@ -547,7 +552,11 @@ class Calendar extends IPSModuleStrict
                     'DauerMillisekunden' => (int) round((microtime(true) - $startedAt) * 1000)
                 ]);
                 return $debugFlowResult = true;
+            } catch (GoogleCalendarRateLimitException $exception) {
+                $this->handleGoogleRateLimit($exception);
+                return $debugFlowResult = false;
             } catch (Throwable $exception) {
+                $this->resetGoogleRateLimitFailures();
                 $this->handleError($exception);
                 return $debugFlowResult = false;
             }
@@ -1477,6 +1486,7 @@ class Calendar extends IPSModuleStrict
             $this->ClearPersistentJsonCache('CachedMicrosoftTasks');
             $this->storeEvents([]);
             $this->WriteAttributeInteger('LastSynchronization', 0);
+            $this->resetGoogleRateLimitFailures();
             $this->DebugFlowWriteValue('LastSynchronization', 0, __FUNCTION__, __LINE__, false);
             $this->WriteAttributeString('LastError', '');
         } catch (\Throwable $debugFlowException) {
@@ -2647,6 +2657,10 @@ class Calendar extends IPSModuleStrict
 
             $response = json_decode($responseJson, true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($response) || !($response['Success'] ?? false)) {
+                if ($operation === 'BeginEventsTransfer'
+                    && ($response['Payload']['ErrorType'] ?? '') === GoogleCalendarRateLimitException::ERROR_TYPE) {
+                    throw new GoogleCalendarRateLimitException('Google Calendar request limit reached. Synchronization failed.');
+                }
                 $error = is_array($response) ? trim((string) ($response['Error'] ?? '')) : '';
                 throw new RuntimeException($error !== '' ? $error : 'The calendar account rejected the request.');
             }
@@ -4438,6 +4452,52 @@ class Calendar extends IPSModuleStrict
             return $this->Translate('The calendar ID is missing.');
         }
         return '';
+    }
+
+    private function resetGoogleRateLimitFailures(): void
+    {
+        if ($this->ReadAttributeInteger('GoogleRateLimitFailures') !== 0) {
+            $this->WriteAttributeInteger('GoogleRateLimitFailures', 0);
+        }
+    }
+
+    private function handleGoogleRateLimit(GoogleCalendarRateLimitException $exception): void
+    {
+        $failures = $this->ReadAttributeInteger('GoogleRateLimitFailures') + 1;
+        $this->WriteAttributeInteger('GoogleRateLimitFailures', $failures);
+        $message = $this->Translate($exception->getMessage());
+        if ($failures === 1 || $failures === self::GOOGLE_RATE_LIMIT_THRESHOLD) {
+            $this->LogMessage($message, KL_WARNING);
+        }
+        if ($failures >= self::GOOGLE_RATE_LIMIT_THRESHOLD || $this->GetStatus() !== IS_ACTIVE
+            || !$this->hasUsableGoogleCache()) {
+            $this->handleError($exception);
+            return;
+        }
+
+        $this->WriteAttributeString('LastError', $message);
+        $this->DebugFlowEvent(__FUNCTION__, __LINE__, 'FEHLER', 'Google-Abfragelimit erreicht. Der letzte Kalenderstand bleibt verfügbar.', ['Fehlversuche' => $failures]);
+    }
+
+    private function hasUsableGoogleCache(): bool
+    {
+        $now = time();
+        if ($this->ReadAttributeInteger('LastSynchronization') <= 0
+            || $this->ReadAttributeInteger('IncrementalSyncWindowStart') > $now
+            || $this->ReadAttributeInteger('IncrementalSyncWindowEnd') <= $now
+            || $this->ReadAttributeString('IncrementalSyncToken') === ''
+            || $this->ReadAttributeString('IncrementalSyncCalendarID') !== $this->effectiveCalendarId()) {
+            return false;
+        }
+        try {
+            $events = $this->ReadPersistentJsonCache('CachedEvents');
+            return array_is_list($events) && array_all(
+                $events,
+                static fn (mixed $event): bool => is_array($event) && isset($event['startTimestamp'], $event['endTimestamp'])
+            );
+        } catch (UnexpectedValueException) {
+            return false;
+        }
     }
 
     private function handleError(Throwable $exception): string

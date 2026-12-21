@@ -149,6 +149,7 @@
             "The event start and end must be changed together.": "Terminbeginn und -ende müssen gemeinsam geändert werden.",
             "Changing all-day mode requires a start and end.": "Zum Ändern des Ganztagsmodus sind Beginn und Ende erforderlich.",
             "No event changes were supplied.": "Es wurden keine Terminänderungen übergeben.",
+            "Google Calendar request limit reached.": "Das Abfragelimit von Google Kalender wurde erreicht.",
             "Google Calendar returned invalid JSON.": "Google Kalender hat ungültiges JSON zurückgegeben.",
             "Google Calendar returned invalid data.": "Google Kalender hat ungültige Daten zurückgegeben.",
             "Google authorization expired. Connect the account again.": "Die Google-Autorisierung ist abgelaufen. Verbinden Sie das Konto erneut.",

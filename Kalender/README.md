@@ -353,6 +353,24 @@ Termincache erneut vom Server zu laden. Schlägt nur dieses Nachladen fehl, blei
 der Schreibvorgang erfolgreich; Details und Hinweise zum erneuten Synchronisieren
 stehen unter [Schreibvorgänge und Synchronisationsfehler](#schreibvorgänge-und-synchronisationsfehler).
 
+## Google-Abfragelimit
+
+Begrenzt Google die Zahl der Anfragen, wiederholt OpenCalendar die betroffene
+Leseanfrage nach etwa einer Sekunde. Pro Synchronisation gibt es höchstens
+einen solchen Versuch. Verlangt Google eine längere Pause, entfällt er.
+Schreibvorgänge werden dabei nicht wiederholt.
+
+Scheitert der Abruf am Limit, liefert `IPSKAL_Synchronize()` den Wert `false`.
+**Letzte Synchronisation** zeigt weiterhin den letzten erfolgreichen Abruf.
+Die gespeicherten Termine können inzwischen veraltet sein. Den Grund liefert
+`IPSKAL_GetCalendarStatus()` im Feld `lastError`.
+
+Bei nutzbarem Cache für diesen Kalender bleibt eine aktive Instanz während
+der ersten beiden gedrosselten Synchronisationen aktiv. Beim dritten Fehlschlag
+in Folge erscheint Status 202, ohne nutzbaren Cache sofort. Beim ersten und
+dritten Fehlschlag erscheint eine Warnung im Symcon-Meldungslog. Nach einem
+erfolgreichen Abruf ist die Instanz wieder aktiv und der Fehler gelöscht.
+
 ## Fehlerbehebung
 
 Problem | Prüfung
