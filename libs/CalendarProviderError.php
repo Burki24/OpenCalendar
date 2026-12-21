@@ -12,9 +12,13 @@ final class CalendarProviderErrorException extends RuntimeException
 {
     /**
      * Creates a child-side provider error while preserving its normalized error type.
+     * A null retry hint means the failed operation has no automatic sync retry policy.
      */
-    public function __construct(string $message, public readonly string $errorType)
-    {
+    public function __construct(
+        string $message,
+        public readonly string $errorType,
+        public readonly ?bool $syncRetryAllowed = null
+    ) {
         parent::__construct($message);
     }
 }
@@ -113,6 +117,13 @@ final class CalendarProviderError
         };
     }
 
+    /** Matches provider quota codes, including Google's snake_case error details. */
+    public static function isRateLimitCode(string $code): bool
+    {
+        $normalized = strtolower((string) preg_replace('/[^a-z0-9]+/i', '', $code));
+        return in_array($normalized, self::RATE_LIMIT_CODES, true);
+    }
+
     private static function classify(
         string $message,
         int $httpStatus,
@@ -123,7 +134,7 @@ final class CalendarProviderError
         if ($jsonError) {
             return self::TYPE_INVALID_RESPONSE;
         }
-        if (in_array($providerCode, self::RATE_LIMIT_CODES, true) || $httpStatus === 429) {
+        if (self::isRateLimitCode($providerCode) || $httpStatus === 429) {
             return self::TYPE_RATE_LIMITED;
         }
         if (in_array($providerCode, self::UNAVAILABLE_CODES, true)

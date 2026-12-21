@@ -3,9 +3,59 @@
 declare(strict_types=1);
 
 use IPSKalender\CalendarEventRecurrence;
+use IPSKalender\CalendarHttpResponse;
+use IPSKalender\GoogleCalendarProviderException;
 
 require_once __DIR__ . '/stubs/autoload.php';
 require_once dirname(__DIR__) . '/Kalender/module.php';
+require_once dirname(__DIR__) . '/Kalender Konto/traits/ChildGatewayTrait.php';
+
+final class RecoveryGateway
+{
+    use \Burki24\SymconModuleHelper\DataFlowHelper;
+    use KalenderKontoChildGatewayTrait;
+
+    private const DATA_ID_FROM_CHILD = '{4E535B1D-69C7-AC77-1372-0282B21BAEC9}';
+
+    public function __construct(private string $retryAfter)
+    {
+    }
+
+    private function SendSafeDebug(string $message, mixed $data): void
+    {
+    }
+
+    private function sanitizeError(string $message): string
+    {
+        return $message;
+    }
+
+    private function ReadPropertyInteger(string $name): int
+    {
+        return 2;
+    }
+
+    private function getProviderName(int $provider): string
+    {
+        return 'Google Calendar';
+    }
+
+    private function translateErrorMessage(string $message): string
+    {
+        return $message;
+    }
+
+    private function beginEventsTransferForChild(array $request): array
+    {
+        throw GoogleCalendarProviderException::fromResponse(new CalendarHttpResponse(
+            403,
+            ['retry-after' => $this->retryAfter],
+            '{"error":{"message":"Quota exceeded for consumer private-project","errors":[{"reason":"quotaExceeded"}]}}',
+            ''
+        ));
+    }
+}
+
 /** Exercises real Calendar workflows with failures only at the provider boundary. */
 final class RecoveryCalendar extends Calendar
 {
@@ -13,6 +63,11 @@ final class RecoveryCalendar extends Calendar
     public array $requests = [];
     public array $items = [];
     public bool $failReads = false;
+    public bool $rateLimited = false;
+    public string $retryAfter = '';
+    public int $status = IS_ACTIVE;
+    public array $warnings = [];
+    public array $timers = [];
     public bool $failWrites = false;
     public bool $incremental = false;
     public array $pendingResult = ['known' => false];
@@ -80,7 +135,30 @@ final class RecoveryCalendar extends Calendar
 
     protected function SetStatus(int $Status): bool
     {
+        $this->status = $Status;
         return true;
+    }
+
+    protected function GetStatus(): int
+    {
+        return $this->status;
+    }
+
+    protected function LogMessage(string $Message, int $Type): bool
+    {
+        $this->warnings[] = [$Message, $Type];
+        return true;
+    }
+
+    protected function SetTimerInterval(string $Ident, int $Milliseconds): bool
+    {
+        $this->timers[$Ident] = $Milliseconds;
+        return true;
+    }
+
+    protected function GetTimerInterval(string $Ident): int
+    {
+        return $this->timers[$Ident] ?? 0;
     }
 
     protected function SendDataToParent(string $Data): string
@@ -88,6 +166,9 @@ final class RecoveryCalendar extends Calendar
         $request = json_decode($Data, true, 512, JSON_THROW_ON_ERROR);
         $this->requests[] = $request;
         $operation = $request['Operation'];
+        if ($this->rateLimited && $operation === 'BeginEventsTransfer') {
+            return (new RecoveryGateway($this->retryAfter))->ForwardData($Data);
+        }
         if ($operation === 'UpdateEvent') {
             ++$this->updateCount;
         }
@@ -138,6 +219,66 @@ $check = static function (bool $condition, string $message) use (&$failures): vo
         $failures[] = $message;
     }
 };
+
+$limited = new RecoveryCalendar(9091);
+$limited->items = [recoveryEvent('cached', 'Cached event')];
+$check($limited->Synchronize(), 'The rate-limit baseline must synchronize.');
+$cached = $limited->GetEvents();
+$limited->attributes['LastSynchronization'] -= 60;
+$previous = $limited->attributes['LastSynchronization'];
+$limited->rateLimited = true;
+foreach ([IS_ACTIVE, IS_ACTIVE, 202] as $expectedStatus) {
+    $check(!$limited->Synchronize(), 'A throttled sync cannot report fresh data.');
+    $delay = $limited->timers['GoogleRetryTimer'] ?? 0;
+    $check($delay >= 1000 && $delay <= 1500, 'A short Google limit must schedule a single non-blocking retry.');
+    if ($delay > 0) {
+        $limited->RequestAction('RetryGoogleSync', 0);
+        $check($limited->timers['GoogleRetryTimer'] === 0, 'A failed retry must not start a loop.');
+    }
+    $check($limited->status === $expectedStatus, 'Only the third consecutive Google limit should set 202 with a valid cache.');
+    $check($limited->GetEvents() === $cached && $limited->attributes['LastSynchronization'] === $previous
+        && $limited->attributes['IncrementalSyncToken'] === 'delta-next', 'Throttling must preserve data, timestamp and sync token.');
+}
+$check(array_column($limited->warnings, 1) === [KL_WARNING, KL_WARNING] && $limited->attributes['LastError'] !== ''
+    && !str_contains(json_encode([$limited->warnings, $limited->attributes['LastError']]), 'private-project'), 'Quota diagnostics must be visible and safe.');
+$limited->rateLimited = false;
+$check($limited->Synchronize() && $limited->status === IS_ACTIVE && $limited->attributes['LastError'] === '', 'A successful sync must clear the limit.');
+$limited->rateLimited = true;
+$check(!$limited->Synchronize() && $limited->status === IS_ACTIVE, 'Successful synchronization must reset the failure count.');
+$limited->rateLimited = false;
+$limited->RequestAction('RetryGoogleSync', 0);
+$check($limited->status === IS_ACTIVE && $limited->attributes['LastError'] === '', 'A successful retry must clear the error.');
+$limited->rateLimited = true;
+$check(!$limited->Synchronize() && $limited->timers['GoogleRetryTimer'] > 0, 'Another limit must schedule a retry.');
+$limited->rateLimited = false;
+$check($limited->Synchronize(), 'A manual sync can succeed before the timer fires.');
+$limited->requests = [];
+$limited->RequestAction('RetryGoogleSync', 0);
+$check($limited->requests === [], 'Manual recovery must cancel any queued retry.');
+$limited->rateLimited = true;
+$limited->retryAfter = '60';
+$limited->attributes['CachedEvents'] = 'corrupt';
+$check(!$limited->Synchronize() && $limited->status === 202, 'A corrupt cache must not mask a rate limit.');
+$check(($limited->timers['GoogleRetryTimer'] ?? 0) === 0, 'A long Retry-After must suppress the short retry.');
+$limited->ClearCache();
+$limited->status = IS_ACTIVE;
+$check(!$limited->Synchronize() && $limited->status === 202, 'Without a cache, a quota failure must set 202 immediately.');
+
+$limited->rateLimited = false;
+$limited->items = [];
+$check($limited->Synchronize(), 'A successful empty Google calendar must be cacheable.');
+$limited->rateLimited = true;
+$check(!$limited->Synchronize() && $limited->status === IS_ACTIVE, 'An empty synchronized cache is valid.');
+$limited->attributes['IncrementalSyncWindowEnd'] = time() - 1;
+$check(!$limited->Synchronize() && $limited->status === 202, 'An expired window cannot mask a quota failure.');
+
+$limited->retryAfter = '';
+$limited->Synchronize();
+$check($limited->timers['GoogleRetryTimer'] > 0, 'The clear-cache test requires a pending retry.');
+$limited->ClearCache();
+$limited->requests = [];
+$limited->RequestAction('RetryGoogleSync', 0);
+$check($limited->requests === [] && $limited->attributes['LastSynchronization'] === 0, 'Clearing the cache must cancel queued retries.');
 
 // A remote deletion is irreversible even if the following refresh fails.
 $calendar = new RecoveryCalendar(9091);

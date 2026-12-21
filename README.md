@@ -218,6 +218,10 @@ Microsoft 365/Outlook.com | Zentrale OpenCalendar-OAuth-Anwendung über Symcon |
 CalDAV | Server-URL, Benutzername und Passwort | Lesen und Schreiben entsprechend den Serverrechten
 ICS/Webcal | Eine oder mehrere Feed-URLs (öffentlich, Zugriffsschlüssel oder Benutzername/Passwort) oder lokale ICS-Dateien vom Arbeitsrechner | Schreibgeschützt
 
+Wenn Google das Abfragelimit meldet, bleibt der letzte erfolgreiche Kalenderstand
+verfügbar. Wie Sie erkennen, ob die Daten aktuell sind, steht unter
+[Google-Abfragelimit](Kalender/README.md#google-abfragelimit).
+
 ## Kalender korrekt anlegen
 
 **Kalender-Instanzen sollen über den Einrichtungsassistenten oder den Kalender

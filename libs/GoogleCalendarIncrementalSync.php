@@ -53,7 +53,7 @@ final class GoogleCalendarIncrementalSync
         $syncToken = trim($syncToken);
         if ($syncToken !== '') {
             try {
-                return $this->incrementalSync($calendarReference, $syncToken);
+                return $this->readPages($calendarReference, ['syncToken' => $syncToken]);
             } catch (GoogleCalendarProviderException $exception) {
                 if ($exception->httpStatus !== 410) {
                     throw $exception;
@@ -61,35 +61,20 @@ final class GoogleCalendarIncrementalSync
             }
         }
 
-        return $this->fullSync($calendarReference, $start, $end);
+        // Google returns the snapshot and its cursor together on the same list traversal.
+        return $this->readPages($calendarReference, [
+            'timeMin' => $start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
+            'timeMax' => $end->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z')
+        ]);
     }
 
     /**
+     * @param array<string, string> $parameters
      * @return array{items:list<array<string, mixed>>,syncToken:string,incremental:bool}
      */
-    private function fullSync(
-        string $calendarReference,
-        DateTimeImmutable $start,
-        DateTimeImmutable $end
-    ): array {
-        // Acquire the token before loading the full event set. Changes made after
-        // this point are either already present in the full result or replayed by
-        // the next incremental request, so no update can fall into a gap.
-        $syncToken = $this->requestInitialSyncToken($calendarReference, $start, $end);
-        $events = $this->provider->getEvents($calendarReference, $start, $end);
-
-        return [
-            'items'       => $events,
-            'syncToken'   => $syncToken,
-            'incremental' => false
-        ];
-    }
-
-    /**
-     * @return array{items:list<array<string, mixed>>,syncToken:string,incremental:bool}
-     */
-    private function incrementalSync(string $calendarReference, string $syncToken): array
+    private function readPages(string $calendarReference, array $parameters): array
     {
+        $incremental = isset($parameters['syncToken']);
         $calendarId = $this->calendarId($calendarReference);
         $changes = [];
         $pageToken = '';
@@ -102,40 +87,40 @@ final class GoogleCalendarIncrementalSync
             ++$pageCount;
             $query = [
                 'maxResults'   => '2500',
-                'singleEvents' => 'true',
-                'syncToken'    => $syncToken
-            ];
+                'singleEvents' => 'true'
+            ] + $parameters;
             if ($pageToken !== '') {
                 $query['pageToken'] = $pageToken;
             }
 
-            $data = $this->requestJson(
-                '/calendars/' . rawurlencode($calendarId) . '/events?' . http_build_query($query)
-            );
-            foreach (($data['items'] ?? []) as $item) {
-                if (!is_array($item)) {
-                    continue;
+            $path = '/calendars/' . rawurlencode($calendarId) . '/events?' . http_build_query($query);
+            $data = $this->requestJson($path);
+            if (!is_array($data['items'] ?? null) || !array_is_list($data['items'])) {
+                throw new GoogleCalendarProviderException('Google Calendar returned invalid data.');
+            }
+            foreach ($data['items'] as $item) {
+                $eventId = is_string($item['id'] ?? null) ? trim($item['id']) : '';
+                if ($eventId === '') {
+                    throw new GoogleCalendarProviderException('Google Calendar returned invalid data.');
                 }
-                $eventId = trim((string) ($item['id'] ?? ''));
-                if ($eventId === '' || isset($seenEventIds[$eventId])) {
+                if (isset($seenEventIds[$eventId])) {
                     continue;
                 }
                 $seenEventIds[$eventId] = true;
 
                 if (strtolower(trim((string) ($item['status'] ?? ''))) === 'cancelled') {
+                    if (!$incremental) {
+                        continue;
+                    }
                     $changes[] = $this->deletionMarker($item);
                 } else {
-                    try {
-                        $changes[] = $this->provider->getEventForEdit(
-                            $calendarReference,
-                            ['eventReference' => $eventId]
-                        );
-                    } catch (GoogleCalendarProviderException $exception) {
-                        if ($exception->httpStatus !== 404) {
-                            throw $exception;
-                        }
-                        $changes[] = $this->deletionMarker($item);
-                    }
+                    $changes[] = $this->resolveChange(
+                        $calendarReference,
+                        $calendarId,
+                        $item,
+                        (string) ($data['timeZone'] ?? ''),
+                        $incremental
+                    );
                 }
 
                 if (count($changes) > self::MAX_CHANGES) {
@@ -153,50 +138,44 @@ final class GoogleCalendarIncrementalSync
             throw new GoogleCalendarProviderException('Google Calendar did not return a synchronization token.');
         }
 
+        if (!$incremental) {
+            usort(
+                $changes,
+                static fn (array $left, array $right): int => ($left['startTimestamp'] <=> $right['startTimestamp'])
+                    ?: strcasecmp($left['summary'], $right['summary'])
+            );
+        }
+
         return [
             'items'       => $changes,
             'syncToken'   => $nextSyncToken,
-            'incremental' => true
+            'incremental' => $incremental
         ];
     }
 
-    private function requestInitialSyncToken(
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
+    private function resolveChange(
         string $calendarReference,
-        DateTimeImmutable $start,
-        DateTimeImmutable $end
-    ): string {
-        $calendarId = $this->calendarId($calendarReference);
-        $pageToken = '';
-        $pageCount = 0;
-        $seenPageTokens = [];
-        $nextSyncToken = '';
-
-        do {
-            ++$pageCount;
-            $query = [
-                'timeMin'      => $start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
-                'timeMax'      => $end->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
-                'singleEvents' => 'true',
-                'maxResults'   => '2500'
-            ];
-            if ($pageToken !== '') {
-                $query['pageToken'] = $pageToken;
-            }
-
-            $data = $this->requestJson(
-                '/calendars/' . rawurlencode($calendarId) . '/events?' . http_build_query($query)
-            );
-            $pageToken = $this->validatedNextPageToken($data, $seenPageTokens, $pageCount);
-            if ($pageToken === '') {
-                $nextSyncToken = trim((string) ($data['nextSyncToken'] ?? ''));
-            }
-        } while ($pageToken !== '');
-
-        if ($nextSyncToken === '') {
-            throw new GoogleCalendarProviderException('Google Calendar did not return a synchronization token.');
+        string $calendarId,
+        array $item,
+        string $timezone,
+        bool $incremental
+    ): array {
+        $event = $this->provider->mapListedEvent($calendarId, $item, $timezone);
+        if ($event !== null) {
+            return $event;
         }
-
-        return $nextSyncToken;
+        try {
+            return $this->provider->getEventForEdit($calendarReference, ['eventReference' => trim($item['id'])]);
+        } catch (GoogleCalendarProviderException $exception) {
+            if (!$incremental || $exception->httpStatus !== 404) {
+                throw $exception;
+            }
+            return $this->deletionMarker($item);
+        }
     }
 
     /**
@@ -245,7 +224,7 @@ final class GoogleCalendarIncrementalSync
             ]
         );
         if ($response->statusCode !== 200) {
-            $this->throwApiError($response);
+            throw GoogleCalendarProviderException::fromResponse($response);
         }
 
         try {
@@ -261,25 +240,6 @@ final class GoogleCalendarIncrementalSync
         }
 
         return $data;
-    }
-
-    private function throwApiError(CalendarHttpResponse $response): never
-    {
-        $data = json_decode($response->body, true);
-        $error = is_array($data['error'] ?? null) ? $data['error'] : [];
-        $details = is_array($error['errors'] ?? null) ? $error['errors'] : [];
-        $reason = is_array($details[0] ?? null) ? trim((string) ($details[0]['reason'] ?? '')) : '';
-        $message = trim((string) ($error['message'] ?? ''));
-
-        if ($response->statusCode === 401) {
-            $message = 'Google authorization expired. Connect the account again.';
-        } elseif ($response->statusCode === 410) {
-            $message = 'Google Calendar synchronization token expired.';
-        } elseif ($message === '') {
-            $message = sprintf('Google Calendar request failed with HTTP %d.', $response->statusCode);
-        }
-
-        throw new GoogleCalendarProviderException($message, $response->statusCode, $reason);
     }
 
     private function calendarId(string $reference): string

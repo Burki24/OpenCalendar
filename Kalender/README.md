@@ -441,6 +441,24 @@ gespeichert. Scheitert danach das automatische Nachziehen einer Aufgabe,
 bleiben die zuvor empfangenen Termine erhalten. Die Synchronisation meldet
 den Aufgabenfehler und kann erneut gestartet werden.
 
+## Google-Abfragelimit
+
+Begrenzt Google die Zahl der Anfragen, liefert `IPSKAL_Synchronize()` zunächst
+`false`. Die Kalenderinstanz startet nach etwa einer Sekunde einmalig einen
+neuen Abruf im Hintergrund. Verlangt Google eine längere Pause, entfällt dieser
+Versuch. Bereits ausgeführte Schreibvorgänge werden nicht wiederholt.
+
+**Letzte Synchronisation** zeigt den letzten erfolgreichen Abruf. Die gespeicherten
+Termine können inzwischen veraltet sein. Den Grund liefert
+`IPSKAL_GetCalendarStatus()` im Feld `lastError`.
+
+Bei nutzbarem Cache bleibt eine aktive Instanz während der ersten beiden
+gedrosselten Synchronisationen aktiv. Der automatische Wiederholungsversuch
+zählt jeweils zum selben Vorgang. Beim dritten Fehlschlag in Folge erscheint
+Status 202, ohne nutzbaren Cache sofort. Beim ersten und dritten Fehlschlag
+erscheint eine Warnung im Symcon-Meldungslog. Nach erfolgreicher Synchronisation
+ist die Instanz wieder aktiv und der Fehler gelöscht.
+
 ## Fehlerbehebung
 
 Problem | Prüfung

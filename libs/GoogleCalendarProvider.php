@@ -12,6 +12,7 @@ use RuntimeException;
 use Throwable;
 
 require_once __DIR__ . '/CalendarProviderInterface.php';
+require_once __DIR__ . '/CalendarProviderError.php';
 require_once __DIR__ . '/CalendarEventLookupProviderInterface.php';
 require_once __DIR__ . '/CalendarEventLookup.php';
 require_once __DIR__ . '/RecurringCalendarProviderInterface.php';
@@ -30,9 +31,64 @@ final class GoogleCalendarProviderException extends RuntimeException
     public function __construct(
         string $message,
         public readonly int $httpStatus = 0,
-        public readonly string $reason = ''
+        public readonly string $reason = '',
+        public readonly string $retryAfter = ''
     ) {
         parent::__construct($message);
+    }
+
+    /** Classifies Google API errors before any provider message is translated. */
+    public static function fromResponse(CalendarHttpResponse $response): self
+    {
+        $data = json_decode($response->body, true);
+        $error = is_array($data['error'] ?? null) ? $data['error'] : [];
+        $details = is_array($error['errors'] ?? null) ? $error['errors'] : [];
+        $reason = '';
+        foreach ([$details, $error['details'] ?? []] as $entries) {
+            foreach (is_array($entries) ? $entries : [] as $entry) {
+                if (!is_string($entry['reason'] ?? null)) {
+                    continue;
+                }
+                $candidate = trim($entry['reason']);
+                if (CalendarProviderError::isRateLimitCode($candidate)) {
+                    $reason = $candidate;
+                    break 2;
+                }
+                if ($reason === '') {
+                    $reason = $candidate;
+                }
+            }
+        }
+        $message = is_string($error['message'] ?? null) ? trim($error['message']) : '';
+
+        if (self::isLimitResponse($response->statusCode, $reason)) {
+            $message = 'Google Calendar request limit reached.';
+        } elseif ($response->statusCode === 401) {
+            $message = 'Google authorization expired. Connect the account again.';
+        } elseif ($response->statusCode === 412) {
+            $message = 'The event was changed by another client. Synchronize the calendar and try again.';
+        } elseif ($message === '') {
+            $message = sprintf('Google Calendar request failed with HTTP %d.', $response->statusCode);
+        }
+
+        return new self($message, $response->statusCode, $reason, trim($response->headers['retry-after'] ?? ''));
+    }
+
+    /** Distinguishes quota errors from authorization and permission failures. */
+    public function isRateLimit(): bool
+    {
+        return self::isLimitResponse($this->httpStatus, $this->reason);
+    }
+
+    /** Longer and date-based Retry-After values defer to the regular schedule. */
+    public function canRetrySoon(): bool
+    {
+        return $this->isRateLimit() && in_array($this->retryAfter, ['', '0', '1'], true);
+    }
+
+    private static function isLimitResponse(int $status, string $reason): bool
+    {
+        return $status === 429 || ($status === 403 && CalendarProviderError::isRateLimitCode($reason));
     }
 }
 
@@ -214,6 +270,21 @@ final class GoogleCalendarProvider implements CalendarEventLookupProviderInterfa
         );
 
         return $events;
+    }
+
+    /**
+     * Normalize a complete list entry, leaving partial changes for an individual lookup.
+     *
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>|null
+     */
+    public function mapListedEvent(string $calendarId, array $item, string $calendarTimezone): ?array
+    {
+        if (!isset($item['start']['date'], $item['end']['date'])
+            && !isset($item['start']['dateTime'], $item['end']['dateTime'])) {
+            return null;
+        }
+        return $this->mapEvent($calendarId, $item, $calendarTimezone);
     }
 
     /** @inheritDoc */
@@ -1347,7 +1418,7 @@ final class GoogleCalendarProvider implements CalendarEventLookupProviderInterfa
 
         $response = $this->httpClient->request($method, self::API_URL . $path, $headers, $encodedBody, $maxResponseBytes);
         if (!in_array($response->statusCode, $expectedStatusCodes, true)) {
-            $this->throwApiError($response);
+            throw GoogleCalendarProviderException::fromResponse($response);
         }
         if ($response->body === '') {
             return [];
@@ -1363,25 +1434,6 @@ final class GoogleCalendarProvider implements CalendarEventLookupProviderInterfa
         }
 
         return $data;
-    }
-
-    private function throwApiError(CalendarHttpResponse $response): never
-    {
-        $data = json_decode($response->body, true);
-        $error = is_array($data['error'] ?? null) ? $data['error'] : [];
-        $details = is_array($error['errors'] ?? null) ? $error['errors'] : [];
-        $reason = is_array($details[0] ?? null) ? trim((string) ($details[0]['reason'] ?? '')) : '';
-        $message = trim((string) ($error['message'] ?? ''));
-
-        if ($response->statusCode === 401) {
-            $message = 'Google authorization expired. Connect the account again.';
-        } elseif ($response->statusCode === 412) {
-            $message = 'The event was changed by another client. Synchronize the calendar and try again.';
-        } elseif ($message === '') {
-            $message = sprintf('Google Calendar request failed with HTTP %d.', $response->statusCode);
-        }
-
-        throw new GoogleCalendarProviderException($message, $response->statusCode, $reason);
     }
 
     /**

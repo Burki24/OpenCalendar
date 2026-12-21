@@ -52,6 +52,10 @@
 
 ## Fixes
 
+- Google-Kalender benötigen weniger Abfragen. Bei einem vorübergehenden
+  Abfragelimit versucht OpenCalendar den Abruf einmal im Hintergrund erneut.
+  Mit nutzbarem Cache erscheint Status 202 erst nach drei gedrosselten
+  Synchronisationen in Folge. Das Symcon-Meldungslog weist auf das Limit hin.
 - Die Kalender-Ansicht zeigt bei aktivierter HTML-Vollbildoption einen eigenen
   Vollbild-Button in der nativen Kachel, auch wenn der Symcon-Button nicht sichtbar ist.
   Die IPSView-HTML-Ausgabe kann bei Browserfreigabe über denselben Button in den

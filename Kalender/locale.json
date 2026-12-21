@@ -66,6 +66,7 @@
             "Writable": "Beschreibbar",
             "Synchronize now": "Jetzt synchronisieren",
             "Synchronization successful.": "Synchronisation erfolgreich.",
+            "Google Calendar request limit reached. Synchronization failed.": "Das Abfragelimit von Google Kalender wurde erreicht. Die Synchronisation ist fehlgeschlagen.",
             "Synchronization failed.": "Synchronisation fehlgeschlagen.",
             "Clear cache": "Cache leeren",
             "Configuration incomplete": "Konfiguration unvollständig",

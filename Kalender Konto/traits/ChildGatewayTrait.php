@@ -13,6 +13,7 @@ use IPSKalender\CalendarProviderInterface;
 use IPSKalender\GoogleCalendarIncrementalSync;
 use IPSKalender\GoogleCalendarOriginPolicy;
 use IPSKalender\GoogleCalendarProvider;
+use IPSKalender\GoogleCalendarProviderException;
 use IPSKalender\ICalendarAttachmentMetadata;
 use IPSKalender\ICalendarRecurrence;
 use IPSKalender\ICalendarSubscriptionProvider;
@@ -120,7 +121,10 @@ trait KalenderKontoChildGatewayTrait
                 false,
                 isset($operation) ? $operation : '',
                 isset($requestID) ? $requestID : '',
-                null,
+                ($operation ?? '') === 'BeginEventsTransfer'
+                    && $exception instanceof GoogleCalendarProviderException && $exception->isRateLimit()
+                    ? ['GoogleSyncRetryAllowed' => $exception->canRetrySoon()]
+                    : null,
                 $this->translateErrorMessage($providerError['message']),
                 $providerError['type']
             );

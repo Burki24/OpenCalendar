@@ -73,6 +73,7 @@ class Calendar extends IPSModuleStrict
     private const STATUS_SYNCHRONIZATION_FAILED = 202;
     private const STATUS_INVALID_RESPONSE = 203;
     private const STATUS_WRITE_CONFLICT = 204;
+    private const GOOGLE_RATE_LIMIT_THRESHOLD = 3;
 
     private const ANNIVERSARY_TYPE_BIRTHDAY = 'birthday';
     private const ANNIVERSARY_TYPE_ANNIVERSARY = 'anniversary';
@@ -149,6 +150,7 @@ class Calendar extends IPSModuleStrict
         $this->RegisterAttributeString('LocalCalendarResources', '{}');
         $this->RegisterAttributeString('LocalAttachmentOriginals', '');
         $this->RegisterAttributeInteger('LastSynchronization', 0);
+        $this->RegisterAttributeInteger('GoogleRateLimitFailures', 0);
         $this->RegisterAttributeString('LastError', '');
         $this->RegisterAttributeString('IncrementalSyncToken', '');
         $this->RegisterAttributeInteger('IncrementalSyncWindowStart', 0);
@@ -174,6 +176,7 @@ class Calendar extends IPSModuleStrict
 
         $this->RegisterTimer('InitializationTimer', 0, 'IPSKAL_Initialize($_IPS[\'TARGET\']);');
         $this->RegisterTimer('SynchronizationTimer', 0, 'IPSKAL_ScheduledSynchronize($_IPS[\'TARGET\']);');
+        $this->RegisterTimer('GoogleRetryTimer', 0, 'IPS_RequestAction($_IPS[\'TARGET\'], "RetryGoogleSync", 0);');
         $this->RegisterTimer('DayChangeTimer', 0, 'IPSKAL_RefreshTodayEventCount($_IPS[\'TARGET\']);');
     }
 
@@ -259,6 +262,15 @@ class Calendar extends IPSModuleStrict
     public function RequestAction(string $Ident, mixed $Value): void
     {
         switch ($Ident) {
+            case 'RetryGoogleSync':
+                if ($this->GetTimerInterval('GoogleRetryTimer') > 0) {
+                    $this->SetTimerInterval('GoogleRetryTimer', 0);
+                    if ($this->isRuntimeReady()) {
+                        $this->synchronizeCalendar(true);
+                    }
+                }
+                break;
+
             case 'FormSynchronize':
                 $this->UpdateFormField(
                     $this->Synchronize() ? 'SynchronizationSuccessPopup' : 'SynchronizationFailurePopup',
@@ -286,6 +298,7 @@ class Calendar extends IPSModuleStrict
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
         $this->SetTimerInterval('InitializationTimer', 0);
         $this->SetTimerInterval('SynchronizationTimer', 0);
+        $this->SetTimerInterval('GoogleRetryTimer', 0);
         $this->SetTimerInterval('DayChangeTimer', 0);
         $this->updateEventCounters($this->readEvents());
 
@@ -448,34 +461,10 @@ class Calendar extends IPSModuleStrict
      */
     public function Synchronize(): bool
     {
-        if (!$this->ReadPropertyBoolean('Active')) {
-            return false;
+        if ($this->ReadAttributeInteger('GoogleRateLimitFailures') > 0) {
+            $this->SetTimerInterval('GoogleRetryTimer', 0);
         }
-
-        $startedAt = microtime(true);
-        $this->SendSafeDebug('SynchronizationStart', [
-            'pastDays'   => max(0, min(1095, $this->ReadPropertyInteger('PastDays'))),
-            'futureDays' => max(1, min(1095, $this->ReadPropertyInteger('FutureDays')))
-        ]);
-
-        try {
-            $this->refreshCalendarMetadataSafely();
-            $events = $this->rollForwardTaskEvents($this->requestEvents());
-            $this->storeEvents($events);
-            $this->reconcileLinkedEventBuffers($events);
-            $taskCount = $this->synchronizeMicrosoftTasksSafely();
-            $this->WriteAttributeString('LastError', '');
-            $this->SetStatus(IS_ACTIVE);
-            $this->SendSafeDebug('SynchronizationCompleted', [
-                'eventCount' => count($events),
-                'taskCount'  => $taskCount,
-                'durationMs' => (int) round((microtime(true) - $startedAt) * 1000)
-            ]);
-            return true;
-        } catch (Throwable $exception) {
-            $this->handleError($exception);
-            return false;
-        }
+        return $this->synchronizeCalendar(false);
     }
 
     /**
@@ -1383,6 +1372,7 @@ class Calendar extends IPSModuleStrict
         $this->ClearPersistentJsonCache('CachedMicrosoftTasks');
         $this->storeEvents([]);
         $this->WriteAttributeInteger('LastSynchronization', 0);
+        $this->resetGoogleRateLimitFailures();
         $this->SetValue('LastSynchronization', 0);
         $this->WriteAttributeString('LastError', '');
     }
@@ -3576,6 +3566,14 @@ class Calendar extends IPSModuleStrict
             if ($errorType === '') {
                 $errorType = CalendarProviderError::classifyMessage($error);
             }
+            if ($operation === 'BeginEventsTransfer' && $errorType === CalendarProviderError::TYPE_RATE_LIMITED
+                && is_bool($response['Payload']['GoogleSyncRetryAllowed'] ?? null)) {
+                throw new CalendarProviderErrorException(
+                    'Google Calendar request limit reached. Synchronization failed.',
+                    $errorType,
+                    $response['Payload']['GoogleSyncRetryAllowed']
+                );
+            }
             throw new CalendarProviderErrorException($error, $errorType);
         }
         $payload = $response['Payload'] ?? null;
@@ -5311,6 +5309,98 @@ class Calendar extends IPSModuleStrict
 
         return $event;
     }
+
+    private function synchronizeCalendar(bool $retry): bool
+    {
+        if (!$this->ReadPropertyBoolean('Active')) {
+            return false;
+        }
+
+        $startedAt = microtime(true);
+        $this->SendSafeDebug('SynchronizationStart', [
+            'pastDays'   => max(0, min(1095, $this->ReadPropertyInteger('PastDays'))),
+            'futureDays' => max(1, min(1095, $this->ReadPropertyInteger('FutureDays')))
+        ]);
+
+        try {
+            $this->refreshCalendarMetadataSafely();
+            $events = $this->rollForwardTaskEvents($this->requestEvents());
+            $this->storeEvents($events);
+            $this->reconcileLinkedEventBuffers($events);
+            $taskCount = $this->synchronizeMicrosoftTasksSafely();
+            $this->resetGoogleRateLimitFailures();
+            $this->WriteAttributeString('LastError', '');
+            $this->SetStatus(IS_ACTIVE);
+            $this->SendSafeDebug('SynchronizationCompleted', [
+                'eventCount' => count($events),
+                'taskCount'  => $taskCount,
+                'durationMs' => (int) round((microtime(true) - $startedAt) * 1000)
+            ]);
+            return true;
+        } catch (Throwable $exception) {
+            if ($exception instanceof CalendarProviderErrorException && $exception->syncRetryAllowed !== null) {
+                $this->handleGoogleRateLimit($exception, $retry);
+            } else {
+                $this->resetGoogleRateLimitFailures();
+                $this->handleError($exception);
+            }
+            return false;
+        }
+    }
+
+    private function resetGoogleRateLimitFailures(): void
+    {
+        if ($this->ReadAttributeInteger('GoogleRateLimitFailures') !== 0) {
+            $this->SetTimerInterval('GoogleRetryTimer', 0);
+            $this->WriteAttributeInteger('GoogleRateLimitFailures', 0);
+        }
+    }
+
+    private function handleGoogleRateLimit(CalendarProviderErrorException $exception, bool $retry): void
+    {
+        $failures = $this->ReadAttributeInteger('GoogleRateLimitFailures');
+        // Count a scheduled read and its one-shot retry as one synchronization.
+        if (!$retry) {
+            ++$failures;
+            $this->WriteAttributeInteger('GoogleRateLimitFailures', $failures);
+        }
+        $message = $this->Translate($exception->getMessage());
+        $pending = !$retry && $exception->syncRetryAllowed
+            && $this->SetTimerInterval('GoogleRetryTimer', random_int(1000, 1500));
+        if (!$pending && ($failures === 1 || $failures === self::GOOGLE_RATE_LIMIT_THRESHOLD)) {
+            $this->LogMessage($message, KL_WARNING);
+        }
+        if ((!$pending && $failures >= self::GOOGLE_RATE_LIMIT_THRESHOLD)
+            || $this->GetStatus() !== IS_ACTIVE || !$this->hasUsableGoogleCache()) {
+            $this->handleError($exception);
+            return;
+        }
+
+        $this->WriteAttributeString('LastError', $message);
+        $this->SendSafeDebug('GoogleRateLimit', ['failures' => $failures, 'retryPending' => $pending]);
+    }
+
+    private function hasUsableGoogleCache(): bool
+    {
+        $now = time();
+        if ($this->ReadAttributeInteger('LastSynchronization') <= 0
+            || $this->ReadAttributeInteger('IncrementalSyncWindowStart') > $now
+            || $this->ReadAttributeInteger('IncrementalSyncWindowEnd') <= $now
+            || $this->ReadAttributeString('IncrementalSyncToken') === ''
+            || $this->ReadAttributeString('IncrementalSyncCalendarID') !== $this->effectiveCalendarId()) {
+            return false;
+        }
+        try {
+            $events = $this->ReadPersistentJsonCache('CachedEvents');
+            return array_is_list($events) && array_all(
+                $events,
+                static fn (mixed $event): bool => is_array($event) && isset($event['startTimestamp'], $event['endTimestamp'])
+            );
+        } catch (UnexpectedValueException) {
+            return false;
+        }
+    }
+
     private function handleError(Throwable $exception): string
     {
         $rawMessage = trim(preg_replace('/\s+/', ' ', $exception->getMessage()) ?? '');
