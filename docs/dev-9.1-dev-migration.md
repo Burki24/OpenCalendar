@@ -108,5 +108,5 @@ bleiben Prüfungen mit den tatsächlich verbundenen Konten und Clients erforderl
   durch die vorhandenen Vertrags-/Stubtests geprüft, nicht durch eine hier
   aktualisierte Live-Symcon-Installation. Die CI mit PHP 8.5 wurde nicht ausgelöst.
 
-Arbeitsstand: `E:\git\OpenCalendar-dev_9.1-port`, Branch `dev_9.1`.
+Der Arbeitsstand lag im Worktree `OpenCalendar-dev_9.1-port` auf dem Branch `dev_9.1`.
 Keine Commits, Pushes, PR-Merges oder Live-Deployments durchgeführt.
