@@ -12,11 +12,16 @@ final class IPSViewStyleConfigurationConsumer
 {
     use IPSViewStyleConfigurationHelper {
         IPSViewStyleFormItems as public formItems;
+        IPSViewResolvedStyle as public resolvedStyle;
+    }
+
+    public function __construct(private int $source = self::IPSVIEW_STYLE_SOURCE_LIGHT)
+    {
     }
 
     protected function ReadPropertyInteger(string $name): int
     {
-        return $name === 'IPSViewStyleSource' ? self::IPSVIEW_STYLE_SOURCE_LIGHT : 0;
+        return $name === 'IPSViewStyleSource' ? $this->source : 0;
     }
 
     protected function ReadPropertyBoolean(string $name): bool
@@ -40,6 +45,16 @@ function nativeStyleFormFamilies(IPSViewStyleConfigurationConsumer $consumer): a
 {
     foreach ($consumer->formItems() as $item) {
         if (($item['name'] ?? '') === 'IPSViewStyleNativeColorsPanel') {
+            $sections = array_column($item['items'], 'items', 'name');
+            if (isset($sections['IPSViewStyleNativeActiveFields'])) {
+                $active = array_column($sections['IPSViewStyleNativeActiveFields'], 'name');
+                $custom = array_column($sections['IPSViewStyleNativeCustomFields'], 'name');
+                assertIPSViewStyleConfiguration(
+                    $active === str_replace('NativeFamily_', 'NativePreviewFamily_', $custom),
+                    'The active and editable native color groups must match.'
+                );
+                return $custom;
+            }
             return array_values(array_column($item['items'], 'name'));
         }
     }
@@ -84,10 +99,10 @@ assertIPSViewStyleConfiguration(
     'ColorView must remain a current native IPSView color field.'
 );
 
+$mediaConsumer = new IPSViewStyleConfigurationConsumer(IPSViewStyleConfigurationConsumer::IPSVIEW_STYLE_SOURCE_MEDIA);
+$resolved = $mediaConsumer->resolvedStyle('{"ColorPage":{"R":0,"G":255,"B":255,"A":255,"Type":0,"Pattern":"12"}}');
 assertIPSViewStyleConfiguration(
-    str_contains($configurationHelperSource, "\$decoded['ColorView'] ?? null")
-        && str_contains($configurationHelperSource, "\$viewColor = '#404040';")
-        && !str_contains($configurationHelperSource, "\$decoded['ColorPage'] ?? \$decoded['ColorView']"),
+    $resolved['ViewBackground'] === '#404040' && $resolved['PageBackground'] === '#00FFFF',
     'Missing ColorView must resolve to the IPSView default #404040 and must never fall back to ColorPage.'
 );
 $defaultConsumer = new IPSViewStyleConfigurationConsumer();
