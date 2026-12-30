@@ -944,6 +944,7 @@ function createAgendaEvent(event, day) {
     card.addEventListener('click', () => openEventDetails(event));
     const color = element('span', 'event-color');
     color.style.background = safeColor(event.calendarColor);
+    markCalendarEntry(card, event);
     const time = element('span', 'event-time');
     time.textContent = event.allDay ? t('All day') : eventDayTimes(event, day).join('\n');
     time.style.whiteSpace = 'pre-line';
@@ -1010,6 +1011,7 @@ function renderList() {
         const color = document.createElement('td');
         color.className = 'list-color-column';
         color.style.setProperty('--event-color', safeColor(event.calendarColor));
+        markCalendarEntry(row, event);
         color.setAttribute('aria-hidden', 'true');
         row.appendChild(color);
 
@@ -1433,6 +1435,7 @@ function createSingleDayTimelineEvent(event, day) {
     const item = element('button', 'single-day-timeline-event');
     item.type = 'button';
     item.style.setProperty('--event-color', safeColor(event.calendarColor));
+    markCalendarEntry(item, event);
     item.setAttribute(
         'aria-label',
         `${eventDisplaySummary(event) || t('Untitled event')}, ${eventDayTimes(event, day).join(' – ')}`
@@ -1563,6 +1566,7 @@ function buildWeekEventOverlapGroups(entries) {
 function createWeekEventElement(event, day) {
     const item = element('div', 'week-event');
     item.style.setProperty('--event-color', safeColor(event.calendarColor));
+    markCalendarEntry(item, event);
     item.tabIndex = 0;
     item.addEventListener('click', () => openEventDetails(event));
     item.addEventListener('keydown', key => { if (key.key === 'Enter') openEventDetails(event); });
@@ -1760,6 +1764,7 @@ function createMonthEventChip(event, day) {
     const chip = element('button', 'event-chip');
     chip.type = 'button';
     chip.style.setProperty('--event-color', safeColor(event.calendarColor));
+    markCalendarEntry(chip, event);
     const occasion = calendarState.settings.showAnniversaryType !== false ? annualEventLabel(event) : '';
     chip.textContent = (event.allDay ? '' : eventDayTimes(event, day)[0] + ' ')
         + (eventDisplaySummary(event) || t('Untitled event'))
@@ -1794,6 +1799,7 @@ function openDayEvents(day, events) {
         const item = element('button', 'day-event-item');
         item.type = 'button';
         item.style.setProperty('--event-color', safeColor(event.calendarColor));
+        markCalendarEntry(item, event);
         const time = element('span', 'day-event-time');
         time.textContent = event.allDay ? t('All day') : eventDayTimes(event, day).join(' – ');
         const summary = element('span', 'day-event-summary');
@@ -2001,6 +2007,11 @@ function applyCalendarFilter() {
     calendarFilterDialog.close();
     persistClientViewState();
     render();
+}
+
+// Keep the source color bar independent of the optional role marker.
+function markCalendarEntry(node, event) {
+    node.dataset.entryRole = event.task ? (event.taskCompleted ? 'ok' : 'task') : 'event';
 }
 
 function eventDisplaySummary(event) {
@@ -6700,6 +6711,29 @@ function applyStaticTranslations() {
     });
 }
 
+// Older WebViews lack contrast-color(). Recompute after live palette changes, including disconnects.
+function updateToolkitContrast() {
+    const root = document.documentElement;
+    const style = getComputedStyle(root);
+    for (const [key, role] of [['info', 'information'], ['ok', 'success'], ['error', 'danger'], ['violet', 'accent']]) {
+        const hex = style.getPropertyValue('--visu-toolkit-' + key).trim();
+        const property = '--cal-' + role + '-contrast';
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+            root.style.removeProperty(property);
+            continue;
+        }
+        const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
+            const v = parseInt(pair, 16) / 255;
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        root.style.setProperty(property, luminance > 0.179 ? '#000000' : '#ffffff');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', updateToolkitContrast);
+window.addEventListener('visu-toolkit-colors', updateToolkitContrast);
+
 function showToast(message, level) {
     if (level === 'error' && eventDialog.open) {
         // A regular page toast is behind a modal dialog's top layer.
@@ -6716,7 +6750,7 @@ function showToast(message, level) {
     }
     const toast = document.getElementById('toast');
     toast.textContent = message;
-    toast.className = 'toast visible' + (level === 'error' ? ' error' : '');
+    toast.className = 'toast visible' + (level === 'error' ? ' error' : level === 'success' ? ' success' : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3200);
 }

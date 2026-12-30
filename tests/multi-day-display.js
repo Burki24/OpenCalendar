@@ -57,7 +57,7 @@ Object.assign(context, {element, document:{createElement:element},
     calendarState:{settings:{showAnniversaryType:false}},
     t: text => text, safeColor: () => '#fff', eventDisplaySummary: () => 'Overnight',
     openEventDetails: e => {opened = e;}, annualEventLabel: () => '', agendaEventAnchorKey: () => 'original'});
-for (const name of ['createAgendaEvent', 'createWeekEventElement', 'createMonthEventChip', 'createSingleDayTimelineEvent', 'listColumns']) {
+for (const name of ['markCalendarEntry', 'createAgendaEvent', 'createWeekEventElement', 'createMonthEventChip', 'createSingleDayTimelineEvent', 'listColumns']) {
     vm.runInContext(extract(name), context);
 }
 const nextDay = date('2026-09-22');
@@ -70,7 +70,11 @@ const month = context.createMonthEventChip(event, nextDay);
 assert.strictEqual(month.textContent, midnight + ' Overnight');
 const timeline = context.createSingleDayTimelineEvent(event, nextDay);
 assert.strictEqual(timeline.children[1].textContent, midnight);
+assert.strictEqual(agenda.children[0].style.background, '#fff', 'Calendar stripe keeps its source color');
+assert.strictEqual(context.createAgendaEvent({...event, task: true}, nextDay).dataset.entryRole, 'task');
+assert.strictEqual(context.createAgendaEvent({...event, task: true, taskCompleted: true}, nextDay).dataset.entryRole, 'ok');
 for (const node of [agenda, week, month, timeline]) {
+    assert.strictEqual(node.dataset.entryRole, 'event');
     node.listeners.click();
     assert.strictEqual(opened, event, 'Daily cards open the unchanged original event');
 }

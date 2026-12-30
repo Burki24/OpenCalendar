@@ -14,17 +14,17 @@
     --cal-border: var(--symc-border);
     --cal-surface: var(--symc-surface);
     --cal-surface-hover: var(--symc-surface-hover);
-    --cal-accent: var(--symc-accent);
+    --cal-accent: var(--visu-toolkit-violet, var(--symc-accent));
     --cal-accent-contrast: var(--symc-background);
-    --cal-information: var(--symc-info);
-    --cal-information-soft: var(--symc-info-soft);
+    --cal-information: var(--visu-toolkit-info, var(--symc-info));
+    --cal-information-soft: color-mix(in srgb, var(--cal-information) 18%, transparent);
     --cal-information-contrast: var(--symc-on-info, var(--symc-background));
     --cal-positive: var(--symc-success);
     --cal-warning: var(--symc-warning);
-    --cal-danger: var(--symc-danger);
-    --cal-danger-soft: var(--symc-danger-soft);
+    --cal-danger: var(--visu-toolkit-error, var(--symc-danger));
+    --cal-danger-soft: color-mix(in srgb, var(--cal-danger) 18%, transparent);
     --cal-danger-contrast: var(--symc-on-danger, var(--symc-background));
-    --cal-gradient-accent: linear-gradient(135deg, var(--symc-accent-soft), transparent 78%);
+    --cal-gradient-accent: linear-gradient(135deg, color-mix(in srgb, var(--cal-accent) 18%, transparent), transparent 78%);
     --cal-line: var(--symc-border);
     --cal-border-width: 1px;
     --cal-line-width: 1px;
@@ -258,7 +258,14 @@ a.secondary-button:focus-visible {
     text-align: center;
 }
 
-.empty-symbol { display: block; margin-bottom: 8px; font-size: 2em; opacity: .7; }
+.empty-symbol { display: block; margin-bottom: 8px; font-size: 2em; opacity: .7; color: var(--visu-toolkit-neutral, inherit); }
+
+[data-entry-role="event"] { --cal-marker: var(--visu-toolkit-event); }
+[data-entry-role="task"] { --cal-marker: var(--visu-toolkit-task); }
+[data-entry-role="ok"] { --cal-marker: var(--visu-toolkit-ok); }
+[data-entry-role]:not(.list-row), .list-row[data-entry-role] > :last-child {
+    box-shadow: inset -3px 0 var(--cal-marker, transparent);
+}
 
 .agenda-day { margin: 0 0 13px; }
 .agenda-week-separator {
@@ -720,6 +727,10 @@ html.ipsview-mode .danger-button { min-height: 48px; padding-inline: 18px; }
     transition: opacity 160ms ease, transform 160ms ease;
 }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+.toast.success {
+    background: var(--visu-toolkit-ok, var(--cal-information));
+    color: var(--cal-success-contrast, var(--cal-information-contrast));
+}
 .toast.error { background: var(--cal-danger); color: var(--cal-danger-contrast); }
 @supports (color: contrast-color(white)) {
     :root {
@@ -1076,7 +1087,9 @@ html.ipsview-mode .event-details-dialog { --dialog-width: 840px; }
 .delete-confirm-body { gap: 8px; }
 .delete-confirm-summary { font-size: 1.02em; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .delete-confirm-period { color: var(--cal-muted); line-height: 1.4; overflow-wrap: anywhere; }
-.delete-confirm-question { margin: 4px 0 0; line-height: 1.45; }
+.delete-confirm-question { margin: 4px 0 0; line-height: 1.45; box-shadow: inset 0 -2px var(--visu-toolkit-warning, transparent); }
+#calendar-filter-all { border-color: var(--visu-toolkit-all, var(--cal-border)); }
+#calendar-filter-none { border-color: var(--visu-toolkit-neutral, var(--cal-border)); }
 .delete-scope,
 .edit-scope { display: grid; gap: 7px; margin: 4px 0 0; padding: 10px; border: var(--cal-border-width, 1px) solid var(--cal-border); border-radius: var(--cal-radius); }
 .delete-scope legend,
@@ -1153,6 +1166,7 @@ html.ipsview-mode .view-selector-option { min-height: 48px; padding: 10px 13px; 
 .day-event-time,
 .day-event-calendar,
 .dialog-note { font-size: var(--cal-dialog-meta-font-size); }
+.event-save-error { box-shadow: inset 3px 0 var(--visu-toolkit-error, transparent); }
 .dialog-note { padding: 9px 10px; border-radius: var(--cal-radius); background: var(--cal-information-soft); color: var(--cal-muted); line-height: 1.45; }
 .event-buffers { min-width: 0; margin: 0; padding: 10px; border: var(--cal-border-width, 1px) solid var(--cal-border); border-radius: var(--cal-radius); }
 .event-buffers legend { padding: 0 5px; font-weight: 650; }

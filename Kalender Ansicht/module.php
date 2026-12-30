@@ -53,6 +53,17 @@ class CalendarView extends IPSModuleStrict
 
     protected const VISU_TOOLKIT_ROLES = ['info', 'error'];
     protected const VISU_TOOLKIT_IPSVIEW_ROLES = ['info', 'error'];
+    protected const VISU_TOOLKIT_BINDINGS = [
+        'info'    => ['VisualizationThemeInformationColor', 'IPSViewStyleInformationColor'],
+        'ok'      => ['VisualizationThemeSuccessColor', 'IPSViewStylePositiveColor'],
+        'warning' => ['VisualizationThemeWarningColor', 'IPSViewStyleWarningColor'],
+        'error'   => ['VisualizationThemeDangerColor', 'IPSViewStyleCriticalColor'],
+        'violet'  => ['VisualizationThemeAccentColor', 'IPSViewStyleAccentColor'],
+        'event'   => [],
+        'task'    => [],
+        'neutral' => [],
+        'all'     => []
+    ];
 
     protected const TILE_DESIGNER_AREAS = [
         'Text'        => [180, 148, 'Event text and dialog content'],
@@ -4032,13 +4043,33 @@ class CalendarView extends IPSModuleStrict
         <path d="M238 134h102M238 159h78" stroke="#334d6b" stroke-width="7"/>
         <rect x="235" y="203" width="67" height="35" rx="5" fill="#ab4546"/><rect x="321" y="203" width="85" height="35" rx="5" fill="#235aa0"/>
         SVG;
-        return $this->VisualizationDesignerColorGuide(
+        $guide = $this->VisualizationDesignerColorGuide(
             $ipsView,
             $style,
             'Calendar with an event and an open dialog. Calendar stripes keep the colors of their sources.',
             $drawing,
             $ipsView ? static::IPSVIEW_DESIGNER_AREAS : static::TILE_DESIGNER_AREAS
         );
+        if (method_exists($this, 'VisuToolkitColors')) {
+            $uses = [
+                'info'    => 'Information messages',
+                'ok'      => 'Success messages and completed tasks',
+                'warning' => 'Delete confirmation',
+                'error'   => 'Errors and destructive actions',
+                'event'   => 'Event marker on the right',
+                'task'    => 'Open task marker on the right',
+                'neutral' => 'Empty view and deselecting calendars',
+                'all'     => 'Selecting all calendars',
+                'violet'  => 'Primary actions and selection'
+            ];
+            foreach ($this->VisuToolkitColors($ipsView) as $key => $color) {
+                $guide['items'][] = [
+                    'type'    => 'Label',
+                    'caption' => $this->VisuToolkitColorLabel($key) . ' · ' . $color . ' — ' . $this->Translate($uses[$key])
+                ];
+            }
+        }
+        return $guide;
     }
 
     /** Apply inherited roles before native colors and contrast are derived. */

@@ -116,6 +116,7 @@ $commands = [
     ['Verify calendar metadata state handling', [PHP_BINARY, 'tests/calendar-metadata.php']],
     ['Run OpenCalendar provider and integration tests', [PHP_BINARY, 'tests/calendar-provider.php']],
     ['Check shared visualization contract', [PHP_BINARY, 'tests/visualization.php']],
+    ['Verify calendar Visu Toolkit colors', [PHP_BINARY, 'tests/visu-toolkit.php']],
     ['Verify IPSView font role rendering', [PHP_BINARY, 'tests/ipsview-style-font-rendering.php']],
     ['Verify IPSView Assistant Style Profile V1 E2E', [PHP_BINARY, 'tests/style-profile-e2e.php']],
     ['Verify shared IPSView style configuration', [PHP_BINARY, 'tests/ipsview-style-configuration.php']],
