@@ -25,7 +25,7 @@ The files in this directory are vendored from
 | `ResponsiveVisualizationHelper.php` | 1.0.4 | `66fd166b804f255e24be1f5bda0b852228f3cc1e6c45c56729b8a55385a20224` |
 | `SymconOAuthHelper.php` | 1.0.0 | `d9053bfd083a581b96f8526cbb05e8568a6ad24a81cafa3e9b05108343bf2a65` |
 | `VariableHelper.php` | 1.2.0 | `43b205a2ca87553a3a59a9e94f1c5c72fc4643cebedb080a9706139d98b30624` |
-| `VisuToolkitHelper.php` | 1.0.0 | `bc010622406528f777510048edc1c76220b88a987c66adf567881587b1275bd6` |
+| `VisuToolkitHelper.php` | 1.1.0 | `dc0544c1a2a3f78dfc2253cf17f9605e41eb53ba8dbdb85fe3f8f917a7d759dc` |
 | `VisualizationThemeHelper.php` | 1.1.2 | `ffd5ba38a26191fd40c5900f8338ae520fa12904474493712eac7975304f4672` |
 
 The copies are shipped with the library deliberately; there is no external runtime dependency.
