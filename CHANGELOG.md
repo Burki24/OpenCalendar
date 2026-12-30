@@ -2,7 +2,7 @@
 
 ## Neu
 
-- Die Kalenderansicht kann passende Statusfarben optional aus einer Visu Zentrale des Visu Toolkits übernehmen. Eigene Farben haben Vorrang.
+- Die Kalenderansicht kann alle acht Farbrollen und den violetten Akzent aus dem Visu Toolkit getrennt für Kachel und IPSView übernehmen. Bestehende Statusverknüpfungen sowie Kalender- und Terminfarben bleiben erhalten.
 
 - Unter **Spenden / Schenkung** öffnet das PayPal-Logo in jeder Instanzkonfiguration die PayPal.Me-Seite des Autors.
 - Lokale Symcon-Kalender lassen sich ohne externes Konto nutzen; eigene Termine bleiben lokal und können als ICS-Datei exportiert werden.

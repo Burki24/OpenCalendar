@@ -73,6 +73,7 @@ $commands = [
     ['Verify iCalendar parsed feed cache', [PHP_BINARY, 'tests/icalendar-parse-cache.php']],
     ['Run OpenCalendar provider and integration tests', [PHP_BINARY, 'tests/calendar-provider.php']],
     ['Check shared visualization contract', [PHP_BINARY, 'tests/visualization.php']],
+    ['Verify calendar Visu Toolkit colors', [PHP_BINARY, 'tests/visu-toolkit.php']],
     ['Verify IPSView Assistant/OpenCalendar style profile E2E', [PHP_BINARY, 'tests/style-profile-e2e.php']],
     ['Verify shared IPSView style configuration', [PHP_BINARY, 'tests/ipsview-style-configuration.php']],
     ['Verify IPSView documentation contract', [PHP_BINARY, 'tests/ipsview-documentation.php']],

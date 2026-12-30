@@ -198,7 +198,11 @@ oder synchronisiert.
 
 ## Einstellungen
 
-**Optionale Statusfarben aus dem Visu Toolkit.** Mit einer kompatiblen Visu Zentrale erscheint die Auswahl **Statusfarben aus Visu Zentrale** für die Kachel und getrennt für IPSView. In IPSView gilt sie nur für den eigenen Stil. Wähle eine Zentrale und speichere die Einstellungen. Die Farbkarte zeigt die Herkunft der Farben für Hinweise und Fehler. Kalender- und Terminfarben bleiben erhalten. Eigene Farbabweichungen haben Vorrang. Bei Ausfall oder nach dem Leeren der Auswahl gelten wieder die bisherigen Farben.
+**Farben aus Visu Toolkit.** Wähle unter **Anzeigeoptionen** oder **IPSView** unter **Farben aus Visu Toolkit** die Option **Farben übernehmen**. Bei mehreren Visu Zentralen wählst du die gewünschte Instanz. Speichere die Einstellungen. Kachel und IPSView sind unabhängig. Für IPSView gilt die Übernahme nur beim benutzerdefinierten Stil. Ohne kompatible Zentrale und ohne bestehende Verknüpfung bleibt die Auswahl ausgeblendet.
+
+Die Farbkarte zeigt nach dem Speichern die gelieferten Farben. Rechts kennzeichnet `event` einen Termin, `task` eine offene Aufgabe und `ok` eine erledigte Aufgabe. Die Kalender- und Terminfarben links bleiben erhalten. `info`, `ok` und `error` färben Hinweise, Erfolgsmeldungen und Fehler. `warning` unterstreicht die Rückfrage beim Löschen. Im Kalenderfilter markieren `all` und `neutral` die Auswahl aller bzw. keiner Kalender. `neutral` gilt auch für das Symbol der leeren Ansicht. `violet` liefert den Akzent für Auswahl und Hauptaktionen.
+
+Die Automatik sperrt nur die übernommenen Farbfelder. Gespeicherte Werte bleiben erhalten. Bei fehlenden oder ungültigen Farben, einem Ausfall oder **Aus** gelten wieder die jeweiligen lokalen Werte. Bestehende Verknüpfungen behalten unter **Bisherige Einstellung (nur Statusfarben)** den Vorrang eigener Farben für Hinweise und Fehler, bis du die vollständige Übernahme auswählst.
 
 Eigenschaft | Beschreibung
 --- | ---

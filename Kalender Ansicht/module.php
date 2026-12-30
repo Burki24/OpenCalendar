@@ -45,6 +45,17 @@ class CalendarView extends IPSModuleStrict
 
     protected const VISU_TOOLKIT_ROLES = ['info', 'error'];
     protected const VISU_TOOLKIT_IPSVIEW_ROLES = ['info', 'error'];
+    protected const VISU_TOOLKIT_BINDINGS = [
+        'info'    => [1 => 'IPSViewStyleInformationColor'],
+        'ok'      => [1 => 'IPSViewStylePositiveColor'],
+        'warning' => [1 => 'IPSViewStyleWarningColor'],
+        'error'   => [1 => 'IPSViewStyleCriticalColor'],
+        'violet'  => [1 => 'IPSViewStyleAccentColor'],
+        'event'   => [],
+        'task'    => [],
+        'neutral' => [],
+        'all'     => []
+    ];
 
     private const CALENDAR_MODULE_ID = '{227B63E4-4223-316B-76E9-FD3849689562}';
     private const CALENDAR_ACCOUNT_MODULE_ID = '{966D6119-7FF3-5CA5-06C3-536FBF8100C4}';
@@ -236,12 +247,13 @@ class CalendarView extends IPSModuleStrict
                 $this->InsertIPSViewStyleFormItems($form['elements'], colorWidth: '220px');
                 foreach ($form['elements'] as &$section) {
                     if (($section['caption'] ?? '') === 'Display options') {
-                        array_push($section['items'], ...$this->VisuToolkitFormItems(false));
+                        array_push($section['items'], ...$this->calendarToolkitItems(false));
                     } elseif (($section['caption'] ?? '') === 'IPSView') {
-                        array_push($section['items'], ...$this->VisuToolkitFormItems(true, $section['items']));
+                        array_push($section['items'], ...$this->calendarToolkitItems(true, $section['items']));
                     }
                 }
                 unset($section);
+                $form = $this->VisuToolkitForm($form);
             }
 
             return $debugFlowResult = $this->EncodeConfigurationForm($form);
@@ -3991,6 +4003,42 @@ class CalendarView extends IPSModuleStrict
     private function IPSViewCustomStyle(): array
     {
         return $this->VisuToolkitIPSViewStyle($this->LocalIPSViewCustomStyle());
+    }
+
+    /**
+     * Explain the active toolkit colors in the existing display and IPSView sections.
+     *
+     * @param bool $ipsView Whether to use the IPSView color source.
+     * @param array $style Existing style controls for legacy color links.
+     * @return array Form controls with an optional calendar legend.
+     */
+    private function calendarToolkitItems(bool $ipsView, array $style = []): array
+    {
+        $items = $this->VisuToolkitFormItems($ipsView, $style);
+        $guide = ['type' => 'ExpansionPanel', 'caption' => 'Calendar color guide', 'items' => []];
+        if (method_exists($this, 'VisuToolkitColors')) {
+            $uses = [
+                'info'    => 'Information messages',
+                'ok'      => 'Success messages and completed tasks',
+                'warning' => 'Delete confirmation',
+                'error'   => 'Errors and destructive actions',
+                'event'   => 'Event marker on the right',
+                'task'    => 'Open task marker on the right',
+                'neutral' => 'Empty view and deselecting calendars',
+                'all'     => 'Selecting all calendars',
+                'violet'  => 'Primary actions and selection'
+            ];
+            foreach ($this->VisuToolkitColors($ipsView) as $key => $color) {
+                $guide['items'][] = [
+                    'type'    => 'Label',
+                    'caption' => $this->VisuToolkitColorLabel($key) . ' · ' . $color . ' — ' . $this->Translate($uses[$key])
+                ];
+            }
+        }
+        if ($guide['items'] !== []) {
+            $items[] = $guide;
+        }
+        return $items;
     }
 
     /** Refresh stored output independently of the open tile and its interaction state. */
