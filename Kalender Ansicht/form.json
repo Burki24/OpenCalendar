@@ -172,31 +172,9 @@
             ]
         },
         {
-            "type": "NumberSpinner",
-            "name": "TileFontScale",
-            "caption": "Tile font size (%)",
-            "minimum": 50,
-            "maximum": 200,
-            "suffix": "%"
-        },
-        {
             "type": "CheckBox",
             "name": "EnableHTMLFullscreen",
             "caption": "Offer HTML fullscreen view"
-        },
-        {
-            "type": "CheckBox",
-            "name": "ShowTileTitle",
-            "caption": "Show tile title"
-        },
-        {
-            "type": "CheckBox",
-            "name": "ShowTileMaximizeButton",
-            "caption": "Show maximize button"
-        },
-        {
-            "type": "Label",
-            "caption": "Tile title and maximize settings also apply to existing links to this Calendar View."
         },
         {
             "type": "RowLayout",
@@ -694,7 +672,48 @@
         },
         {
             "type": "ExpansionPanel",
-            "caption": "IPSView",
+            "name": "TileSettings",
+            "caption": "Tile designer",
+            "items": [
+                {
+                    "type": "ColumnLayout",
+                    "name": "DesignerTypography",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "TileFontScale",
+                            "caption": "Tile font size (%)",
+                            "minimum": 50,
+                            "maximum": 200,
+                            "suffix": "%"
+                        }
+                    ]
+                },
+                {
+                    "type": "ColumnLayout",
+                    "name": "DesignerLayout",
+                    "items": [
+                        {
+                            "type": "CheckBox",
+                            "name": "ShowTileTitle",
+                            "caption": "Show tile title"
+                        },
+                        {
+                            "type": "CheckBox",
+                            "name": "ShowTileMaximizeButton",
+                            "caption": "Show maximize button"
+                        },
+                        {
+                            "type": "Label",
+                            "caption": "Tile title and maximize settings also apply to existing links to this Calendar View."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "IPSView designer",
             "expanded": false,
             "items": [
                 {
@@ -703,21 +722,24 @@
                 },
                 {
                     "type": "Label",
-                    "caption": "Configure the shared IPSView style used by the standalone HTML page."
-                },
-                {
-                    "type": "NumberSpinner",
-                    "name": "IPSViewColorBarWidth",
-                    "caption": "IPSView color bar width",
-                    "minimum": 2,
-                    "maximum": 16,
-                    "suffix": " px"
-                },
-                {
-                    "type": "Label",
                     "caption": "In IPSView, use an HTML-Box with the client browser renderer so JavaScript is available."
+                },
+                {
+                    "type": "ColumnLayout",
+                    "name": "DesignerLayout",
+                    "items": [
+                        {
+                            "type": "NumberSpinner",
+                            "name": "IPSViewColorBarWidth",
+                            "caption": "IPSView color bar width",
+                            "minimum": 2,
+                            "maximum": 16,
+                            "suffix": " px"
+                        }
+                    ]
                 }
-            ]
+            ],
+            "name": "IPSViewSettings"
         }
     ],
     "actions": [

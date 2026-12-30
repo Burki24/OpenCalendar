@@ -221,14 +221,14 @@ assertSymconStrict(
     'The IPSView action bridge must use a per-instance token and the same explicit calendar action dispatcher.'
 );
 assertSymconStrict(
-    str_contains($viewSource, 'use VisualizationThemeHelper;')
+    str_contains($viewSource, 'use VisualizationThemeConfigurationHelper;')
         && str_contains($viewSource, '$this->VisualizationThemeCSS()'),
-    'The calendar view must use VisualizationThemeHelper.'
+    'The calendar view must use VisualizationThemeConfigurationHelper.'
 );
 assertSymconStrict(
     str_contains($viewSource, 'use IPSViewStyleConfigurationHelper;')
         && str_contains($viewSource, '$this->RegisterIPSViewStyleProperties()')
-        && str_contains($viewSource, '$this->InsertIPSViewStyleFormItems(')
+        && str_contains($viewSource, '$this->InsertVisualizationDesigners(')
         && str_contains($viewSource, '$this->IPSViewStyleRootFontSize()')
         && str_contains($viewSource, '$this->IPSViewStyleCSSVariables(')
         && str_contains($viewSource, '$this->RegisterIPSViewStyleMediaMessages()')

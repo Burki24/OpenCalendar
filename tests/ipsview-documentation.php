@@ -8,7 +8,9 @@ $documents = [
         'IPSViewStyleConfigurationHelper',
         '109',
         '15 Gruppen',
-        'Abweichend',
+        'Kachel-Designer',
+        'IPSView-Designer',
+        'Farbzuordnung',
         'ColorView',
         'ColorPage',
         '#404040'
@@ -18,7 +20,9 @@ $documents = [
         'IPSViewControlThemeHelper',
         '109',
         '15 Gruppen',
-        'Abweichend',
+        'Kachel-Designer',
+        'IPSView-Designer',
+        'Farbzuordnung',
         'ColorView',
         'ColorPage',
         '#404040'

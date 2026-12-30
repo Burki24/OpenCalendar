@@ -173,15 +173,17 @@ nicht durch bloßes Ausprobieren eines Stils überschrieben werden. Mit
 **In benutzerdefinierten Stil übernehmen** kann die aktuelle Vorgabe vollständig
 als Ausgangspunkt kopiert und anschließend individuell verändert werden.
 
-Zusätzlich bildet der gemeinsame `IPSViewStyleConfigurationHelper` die **109
-nativen IPSView-Farbfelder in 15 Gruppen** ab: Basis, Assoziationen, Tabs,
-Switch, Slider, Fortschrittsanzeige, Kreis, Flow, Gauge, Schatten/Raster, Dialog,
-Chart, Schedule, Event und Kalender. Die nativen Felder erben standardmäßig aus
-den semantischen Designrollen. Im benutzerdefinierten Stil kann jedes Feld
-einzeln mit **Abweichend** überschrieben werden. Eine manuelle Farbänderung
-aktiviert die Abweichung automatisch; beim Deaktivieren wird der Override entfernt
-und das Feld folgt wieder seinem geerbten Wert. Bei allen anderen Stilquellen
-werden die aufgelösten nativen Farben schreibgeschützt angezeigt.
+### Farben der Kalenderansicht
+
+Im **Kachel-Designer** stehen Farben, Schriftskalierung in Prozent sowie
+Titel und Maximieren zur Verfügung. Der **IPSView-Designer** gruppiert
+Ausgabe, Stil und die Breite des Farbbalkens. Die **Farbzuordnung** zeigt
+Terminkarten, Meldungen und Dialoge. Die Kalenderfarben der Quellen bleiben
+erhalten. Gemeinsame Anzeigeoptionen und Zeiträume gelten für beide Ausgaben.
+
+Der `IPSViewStyleConfigurationHelper` registriert weiterhin 109 native
+IPSView-Farben in 15 Gruppen. Die HTML-Ansicht bietet die verwendeten
+semantischen Farben an. Gespeicherte native Ausnahmen bleiben erhalten.
 
 `ColorView` und `ColorPage` bleiben dabei bewusst getrennt: `ColorView` steuert den
 Hintergrund der gesamten View, `ColorPage` den Seitenhintergrund. Fehlt in einem

@@ -49,7 +49,14 @@ function nativeStyleFormFamilies(IPSViewStyleConfigurationConsumer $consumer): a
 {
     foreach ($consumer->formItems() as $item) {
         if (($item['name'] ?? '') === 'IPSViewStyleNativeColorsPanel') {
-            return array_values(array_column($item['items'], 'name'));
+            $groups = array_column($item['items'], null, 'name');
+            $families = array_column($groups['IPSViewStyleNativeCustomFields']['items'], 'name');
+            $preview = array_column($groups['IPSViewStyleNativeActiveFields']['items'], 'name');
+            assertIPSViewStyleConfiguration(
+                str_replace('NativeFamily_', 'NativePreviewFamily_', $families) === $preview,
+                'The active preview and copy draft must expose the same families.'
+            );
+            return $families;
         }
     }
 
@@ -95,7 +102,8 @@ assertIPSViewStyleConfiguration(
 
 assertIPSViewStyleConfiguration(
     str_contains($configurationHelperSource, "\$decoded['ColorView'] ?? null")
-        && str_contains($configurationHelperSource, "\$viewColor = '#404040';")
+        && (new ReflectionMethod(IPSViewStyleConfigurationConsumer::class, 'IPSViewStyleConfigurationMediaViewColor'))
+            ->invoke(new IPSViewStyleConfigurationConsumer(), '{"ColorPage":{"R":255,"G":0,"B":0,"A":255}}') === '#404040'
         && !str_contains($configurationHelperSource, "\$decoded['ColorPage'] ?? \$decoded['ColorView']"),
     'Missing ColorView must resolve to the IPSView default #404040 and must never fall back to ColorPage.'
 );

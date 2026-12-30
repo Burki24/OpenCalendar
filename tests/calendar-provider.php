@@ -4468,9 +4468,9 @@ assertTrueValue(
 );
 assertTrueValue(
     is_string($viewModuleSource)
-        && str_contains($viewModuleSource, 'use Burki24\\SymconModuleHelper\\VisualizationThemeHelper;')
-        && str_contains($viewModuleSource, "require_once __DIR__ . '/../libs/helper/VisualizationThemeHelper.php';")
-        && str_contains($viewModuleSource, 'use VisualizationThemeHelper;')
+        && str_contains($viewModuleSource, 'use Burki24\\SymconModuleHelper\\VisualizationThemeConfigurationHelper;')
+        && str_contains($viewModuleSource, "require_once __DIR__ . '/../libs/helper/VisualizationThemeConfigurationHelper.php';")
+        && str_contains($viewModuleSource, 'use VisualizationThemeConfigurationHelper;')
         && str_contains($viewModuleSource, '$this->VisualizationThemeCSS()')
         && is_string($viewTemplateSource)
         && is_string($viewStyleSource)
@@ -4485,7 +4485,7 @@ assertTrueValue(
         && str_contains($viewModuleSource, "require_once __DIR__ . '/../libs/helper/IPSViewStyleConfigurationHelper.php';")
         && str_contains($viewModuleSource, 'use IPSViewStyleConfigurationHelper;')
         && str_contains($viewModuleSource, '$this->RegisterIPSViewStyleProperties();')
-        && str_contains($viewModuleSource, '$this->InsertIPSViewStyleFormItems(')
+        && str_contains($viewModuleSource, '$this->InsertVisualizationDesigners(')
         && str_contains($viewModuleSource, '$this->IPSViewStyleRootFontSize()')
         && str_contains($viewModuleSource, '$this->IPSViewStyleCSSVariables(')
         && str_contains($viewModuleSource, '$this->RegisterIPSViewStyleMediaMessages();')
@@ -4508,10 +4508,8 @@ assertTrueValue(
 assertTrueValue(
     is_string($viewFormSource)
         && str_contains($viewFormSource, 'Configure optional IPSView HTML output.')
-        && str_contains(
-            $viewFormSource,
-            'Configure the shared IPSView style used by the standalone HTML page.'
-        )
+        && str_contains($viewFormSource, '"name": "TileSettings"')
+        && str_contains($viewFormSource, '"name": "IPSViewSettings"')
         && !str_contains($viewFormSource, '"name": "EnableIPSView"')
         && !str_contains($viewFormSource, '"name": "IPSViewTheme"')
         && !str_contains($viewFormSource, '"name": "IPSViewTransparent"')

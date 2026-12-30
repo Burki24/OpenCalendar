@@ -13,6 +13,8 @@
 
 ## Neu
 
+- Die Kalenderansicht erhält einen Kachel- und einen IPSView-Designer mit Farbkarten. Kalenderfarben und bestehende Skalierung bleiben erhalten.
+
 - Die Discovery-Instanz **Kalender Einrichtung** führt nun auch zusätzliche
   Symcon-lokale Kalenderkonten mit Name, Farbe, Kalenderinstanz und
   Ansichtszuordnung durch die vollständige Einrichtung.

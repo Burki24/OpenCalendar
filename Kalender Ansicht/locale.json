@@ -313,7 +313,25 @@
             "Link copied to clipboard.": "Link in die Zwischenablage kopiert.",
             "Automatic copying is unavailable. Select this link and copy it manually.": "Automatisches Kopieren ist nicht verfügbar. Diesen Link markieren und manuell kopieren.",
             "External link": "Externer Link",
-            "Some attachments could not be loaded.": "Einige Anhänge konnten nicht geladen werden."
+            "Some attachments could not be loaded.": "Einige Anhänge konnten nicht geladen werden.",
+            "Tile designer": "Kachel-Designer",
+            "Calendar with an event and an open dialog. Calendar stripes keep the colors of their sources.": "Kalender mit Termin und geöffnetem Dialog. Farbstreifen behalten die Farben der Kalenderquellen.",
+            "IPSView designer": "IPSView-Designer",
+            "Event text and dialog content": "Termintext und Dialoginhalt",
+            "Calendar background": "Hintergrund des Kalenders",
+            "Primary actions and selection": "Hauptaktionen und Auswahl",
+            "Information messages": "Informationsmeldungen",
+            "Errors and destructive actions": "Fehler und Löschaktionen",
+            "Event cards": "Terminkarten",
+            "Toolbar controls": "Bedienelemente der Werkzeugleiste",
+            "Highlighted control surface": "Hervorgehobene Bedienfläche",
+            "Time and secondary text": "Uhrzeit und Zusatzinformationen",
+            "Headings and labels": "Überschriften und Beschriftungen",
+            "Navigation icons": "Navigationssymbole",
+            "Card borders": "Kartenrahmen",
+            "Dialog surface": "Dialogfläche",
+            "Dialog border": "Dialograhmen",
+            "Shadows behind cards and dialogs": "Schatten hinter Karten und Dialogen"
         }
     }
 }

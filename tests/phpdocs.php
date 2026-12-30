@@ -61,7 +61,10 @@ foreach ($roots as $root) {
                 }
             }
 
-            if ($method['returnsVoid'] && preg_match('/@return\b/', $docBlock) === 1) {
+            // The central IPSView documentation contract explicitly requires @return void.
+            $vendorVoid = str_starts_with($relativeMethod, 'libs/helper/')
+                && preg_match('/@return\s+void\b/', $docBlock) === 1;
+            if ($method['returnsVoid'] && !$vendorVoid && preg_match('/@return\b/', $docBlock) === 1) {
                 $invalid[] = $relativeMethod . ' (@return used for void method)';
             }
         }

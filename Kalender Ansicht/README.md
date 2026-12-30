@@ -409,10 +409,10 @@ Anzeigeoptionen → Tageszahl | Je Ansicht separat für Agenda, Liste, Tage, Woc
 Anzeigeoptionen → Listenansicht | Bedienelemente der Listenansicht ein-/ausblenden; Zeitraum und Ansichtswechsel bleiben sichtbar
 Anzeigeoptionen → Listenspalten | Legt fest, welche Datenfelder in der Listenansicht als Spalten erscheinen; der Anlass von Jahresereignissen kann als eigene Spalte eingeblendet werden
 Ansichtszeiträume | Sichtbare Länge jeder Ansicht im aufklappbaren Bereich; Agenda/Liste/Tage in Tagen, Woche in Wochen und Monat in Monaten
-IPSView → Stilquelle | Gemeinsame Stilquelle für die IPSView-Ausgabe: Benutzerdefiniert, IPSView-Medium, Style Profile V1 oder eine der festen Vorgaben
-IPSView → Transparenter Hintergrund | Macht ausschließlich den äußeren View-Hintergrund transparent; die übrigen Flächen behalten ihre Stilwerte
-IPSView → Schrift-/Stilwerte | Schriftfamilie, Schriftschnitt, Größe, Skalierung, Farben, Transparenzen, Rahmen, Schatten und Effekte; bei Vorgaben als wirksame schreibgeschützte Vorschau
-IPSView → Native Farben | 109 native IPSView-Farbfelder in 15 Gruppen; im benutzerdefinierten Stil einzeln über **Abweichend** überschreibbar, bei anderen Stilquellen als aufgelöste Werte schreibgeschützt
+IPSView-Designer → Stilquelle | Gemeinsame Stilquelle für die IPSView-Ausgabe: Benutzerdefiniert, IPSView-Medium, Style Profile V1 oder eine der festen Vorgaben
+IPSView-Designer → Transparenter Hintergrund | Macht ausschließlich den äußeren View-Hintergrund transparent; die übrigen Flächen behalten ihre Stilwerte
+IPSView-Designer → Schrift-/Stilwerte | Schriftfamilie, Schriftschnitt, Größe, Skalierung, Farben, Transparenzen, Rahmen, Schatten und Effekte; bei Vorgaben als wirksame schreibgeschützte Vorschau
+IPSView-Designer → Farbzuordnung | Beispielgrafik mit den Feldnamen der Kalenderansicht
 
 Die Kalenderwoche erscheint in der Wochenansicht in der Zeitraumüberschrift.
 In der Tage-Ansicht werden bei einem Wochenwechsel beide Kalenderwochen
@@ -468,9 +468,9 @@ Ansicht, ohne Symcons Größenlimit für einzelne PHP-Rückgaben zu überschreit
 
 ## Einrichtung in IPSView
 
-1. Den Bereich **IPSView** in der Instanzkonfiguration öffnen.
+1. **IPSView-Designer → Ausgabe und Verbindung** öffnen.
 2. **IPSView-HTML-Ausgabe bereitstellen** aktivieren.
-3. Unter **Stilquelle** direkt den gewünschten Stil wählen:
+3. Unter **Stil, Farben und Schrift → Stilquelle** den gewünschten Stil wählen.
    - **Benutzerdefinierter Stil**,
    - **IPSView-Standardstil** aus einem `.ipsView`-Medienobjekt,
    - **Helle Vorgabe** oder **Dunkle Vorgabe** als kompatible Standardquellen,
@@ -481,11 +481,10 @@ Ansicht, ohne Symcons Größenlimit für einzelne PHP-Rückgaben zu überschreit
    `.ipsView`-Datei auswählen. Bei **Stilprofil** das Medienobjekt mit dem
    vollständigen validierten Style Profile V1 auswählen.
 5. Bei allen nicht benutzerdefinierten Quellen werden darunter die **aktuell
-   wirksamen** Farben, Deckkräfte, Schriftwerte, Rahmen, Schatten, Effekte und
-   nativen IPSView-Farben schreibgeschützt angezeigt. Dadurch bleiben vorhandene
+   wirksamen** Farben, Deckkräfte, Schriftwerte, Rahmen, Schatten und Effekte schreibgeschützt angezeigt. Dadurch bleiben vorhandene
    eigene Einstellungen beim Ausprobieren einer Vorgabe unverändert.
 6. Soll eine Vorgabe angepasst werden, **In benutzerdefinierten Stil übernehmen**
-   wählen. Die aktuell wirksamen Werte werden vollständig in die
+   wählen. Die angezeigten Werte werden in die
    benutzerdefinierten Felder kopiert und die Stilquelle wechselt auf
    **Benutzerdefinierter Stil**. Anschließend können die Werte frei verändert
    werden.
@@ -506,23 +505,17 @@ Ansicht, ohne Symcons Größenlimit für einzelne PHP-Rückgaben zu überschreit
     einfache native HTML-Renderer genügt nicht, weil Navigation, Ansichtswechsel
     und Terminbearbeitung JavaScript verwenden.
 
-### Native IPSView-Farben und Vererbung
+### Farben der Kalenderansicht
 
-Der gemeinsame `IPSViewStyleConfigurationHelper` bildet die **109 bekannten
-nativen IPSView-Farbfelder in 15 Gruppen** ab: Basis, Assoziationen, Tabs, Switch,
-Slider, Fortschrittsanzeige, Kreis, Flow, Gauge, Schatten/Raster, Dialog, Chart,
-Schedule, Event und Kalender. Diese nativen Felder werden nicht als zweiter,
-unabhängiger Stil gepflegt. Sie erben standardmäßig aus den semantischen
-Designrollen und folgen dadurch automatisch einer geänderten Grundfarbe oder
-Vorgabe.
+Im **Kachel-Designer** stehen Farben, Schriftskalierung in Prozent sowie
+Titel und Maximieren zur Verfügung. Der **IPSView-Designer** gruppiert
+Ausgabe, Stil und die Breite des Farbbalkens. Die **Farbzuordnung** zeigt
+Terminkarten, Meldungen und Dialoge. Die Kalenderfarben der Quellen bleiben
+erhalten. Gemeinsame Anzeigeoptionen und Zeiträume gelten für beide Ausgaben.
 
-Im **benutzerdefinierten Stil** kann ein einzelnes natives Feld mit **Abweichend**
-von dieser Vererbung gelöst und mit einer eigenen Farbe versehen werden. Wird die
-Farbe eines bisher geerbten Feldes manuell geändert, aktiviert OpenCalendar die
-Abweichung automatisch. Wird **Abweichend** wieder deaktiviert, wird der gespeicherte
-Override entfernt und das Feld übernimmt wieder den aus der semantischen Rolle
-abgeleiteten Wert. Bei IPSView-Medium, Stilprofil und festen Vorgaben zeigt die
-Konfiguration die vollständig aufgelösten nativen Werte nur lesend an.
+Der `IPSViewStyleConfigurationHelper` registriert weiterhin 109 native
+IPSView-Farben in 15 Gruppen. Die HTML-Ansicht bietet die verwendeten
+semantischen Farben an. Gespeicherte native Ausnahmen bleiben erhalten.
 
 `ColorView` und `ColorPage` haben unterschiedliche Aufgaben. `ColorView` ist der
 Hintergrund der gesamten View, `ColorPage` der Seitenhintergrund. Enthält ein als

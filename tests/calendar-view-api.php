@@ -121,7 +121,7 @@ assertCalendarViewApi(
 );
 
 assertCalendarViewApi(
-    str_contains($moduleSource, '$this->InsertIPSViewStyleFormItems($form[\'elements\']);')
+    str_contains($moduleSource, '$this->InsertVisualizationDesigners($form[\'elements\'], $this->DesignerGuide(...));')
         && !str_contains($moduleSource, 'colorWidth:')
         && preg_match('/"type": "CheckBox",\\s*"name": "ShowTileTitle",\\s*"caption": "Show tile title"/', $formSource) === 1
         && preg_match('/"type": "CheckBox",\\s*"name": "ShowTileMaximizeButton",\\s*"caption": "Show maximize button"/', $formSource) === 1

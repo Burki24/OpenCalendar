@@ -15,7 +15,7 @@ use Burki24\SymconModuleHelper\IPSViewHTMLPageHelper;
 use Burki24\SymconModuleHelper\IPSViewStyleConfigurationHelper;
 use Burki24\SymconModuleHelper\VariableHelper;
 use Burki24\SymconModuleHelper\VisualizationAssetHelper;
-use Burki24\SymconModuleHelper\VisualizationThemeHelper;
+use Burki24\SymconModuleHelper\VisualizationThemeConfigurationHelper;
 use IPSKalender\CalendarAppointmentRange;
 use IPSKalender\CalendarEventRecurrence;
 use IPSKalender\CalendarEventReminder;
@@ -33,7 +33,7 @@ require_once __DIR__ . '/../libs/helper/IPSViewHTMLPageHelper.php';
 require_once __DIR__ . '/../libs/helper/IPSViewStyleConfigurationHelper.php';
 require_once __DIR__ . '/../libs/helper/VariableHelper.php';
 require_once __DIR__ . '/../libs/helper/VisualizationAssetHelper.php';
-require_once __DIR__ . '/../libs/helper/VisualizationThemeHelper.php';
+require_once __DIR__ . '/../libs/helper/VisualizationThemeConfigurationHelper.php';
 
 class CalendarView extends IPSModuleStrict
 {
@@ -43,7 +43,33 @@ class CalendarView extends IPSModuleStrict
     use IPSViewStyleConfigurationHelper;
     use VariableHelper;
     use VisualizationAssetHelper;
-    use VisualizationThemeHelper;
+    use VisualizationThemeConfigurationHelper;
+
+    protected const TILE_DESIGNER_AREAS = [
+        'Text'        => [180, 148, 'Event text and dialog content'],
+        'Background'  => [267, 37, 'Calendar background'],
+        'Accent'      => [380, 221, 'Primary actions and selection'],
+        'Information' => [169, 190, 'Information messages'],
+        'Danger'      => [267, 221, 'Errors and destructive actions']
+    ];
+
+    protected const IPSVIEW_DESIGNER_AREAS = [
+        'Text'                    => [180, 148, 'Event text and dialog content'],
+        'ViewBackground'          => [267, 37, 'Calendar background'],
+        'Accent'                  => [380, 221, 'Primary actions and selection'],
+        'Information'             => [169, 190, 'Information messages'],
+        'Critical'                => [267, 221, 'Errors and destructive actions'],
+        'PageBackground'          => [96, 245, 'Event cards'],
+        'ControlBackground'       => [418, 48, 'Toolbar controls'],
+        'ControlActiveBackground' => [344, 48, 'Highlighted control surface'],
+        'TextInactive'            => [122, 118, 'Time and secondary text'],
+        'LabelText'               => [200, 47, 'Headings and labels'],
+        'Icon'                    => [48, 48, 'Navigation icons'],
+        'Border'                  => [50, 82, 'Card borders'],
+        'PopupBackground'         => [378, 146, 'Dialog surface'],
+        'PopupBorder'             => [240, 104, 'Dialog border'],
+        'Shadow'                  => [431, 265, 'Shadows behind cards and dialogs']
+    ];
 
     private const CALENDAR_MODULE_ID = '{227B63E4-4223-316B-76E9-FD3849689562}';
     private const CALENDAR_ACCOUNT_MODULE_ID = '{966D6119-7FF3-5CA5-06C3-536FBF8100C4}';
@@ -174,6 +200,7 @@ class CalendarView extends IPSModuleStrict
         $this->RegisterPropertyInteger('IPSViewColorBarWidth', 7);
         $this->RegisterPropertyInteger('IPSViewWeekOrientation', 0);
         $this->RegisterIPSViewStyleProperties();
+        $this->RegisterVisualizationThemeProperties();
         $this->RegisterAttributeBoolean('RuntimeReady', false);
         $this->RegisterAttributeString('CalendarSelectionBackup', '[]');
         $this->RegisterAttributeInteger('InitializationRefreshAttempts', 0);
@@ -215,7 +242,7 @@ class CalendarView extends IPSModuleStrict
         }
         if (isset($form['elements']) && is_array($form['elements'])) {
             $this->InsertIPSViewHTMLPageFormItems($form['elements']);
-            $this->InsertIPSViewStyleFormItems($form['elements']);
+            $this->InsertVisualizationDesigners($form['elements'], $this->DesignerGuide(...));
         }
 
         return $this->EncodeConfigurationForm($form);
@@ -1337,6 +1364,12 @@ class CalendarView extends IPSModuleStrict
             $this->logSafeException('IPSViewAction', $exception);
             $this->outputIPSViewResponse(['Error' => 'Action failed.'], 500);
         }
+    }
+
+    /** The HTML calendar does not render native IPSView controls. */
+    protected function IPSViewStyleNativeFamilyNames(): array
+    {
+        return [];
     }
 
     /** Verifies view selection without loading status or attachment capabilities. */
@@ -3960,5 +3993,33 @@ class CalendarView extends IPSModuleStrict
             'file' => basename($exception->getFile()),
             'line' => $exception->getLine()
         ]);
+    }
+
+    /** Show a synthetic example without loading live content. */
+    private function DesignerGuide(bool $ipsView, array $style): array
+    {
+        $drawing = <<<'SVG'
+        <rect x="12" y="10" width="456" height="300" rx="14" fill="#e8eef5"/>
+        <rect x="28" y="29" width="42" height="35" rx="6" fill="#fff"/><path d="M54 38l-10 9 10 8" fill="none" stroke="#456" stroke-width="3"/>
+        <path d="M94 47h113" stroke="#1b3959" stroke-width="11"/><rect x="312" y="30" width="74" height="35" rx="7" fill="#c3d5ed"/>
+        <rect x="397" y="30" width="43" height="35" rx="7" fill="#fff" stroke="#a7b3c2"/>
+        <rect x="28" y="86" width="415" height="196" rx="8" fill="#b0bbca"/>
+        <rect x="25" y="82" width="415" height="195" rx="8" fill="white" stroke="#91a9bf" stroke-width="2"/>
+        <rect x="40" y="103" width="5" height="63" rx="2" fill="#9171cd"/>
+        <text x="58" y="124" font-size="16" fill="#516b86">09:30</text>
+        <path d="M58 148h124" stroke="#1b3959" stroke-width="10"/>
+        <path d="M40 190h144" stroke="#2971aa" stroke-width="10"/>
+        <rect x="220" y="110" width="213" height="154" rx="9" fill="#a5afbe"/>
+        <rect x="214" y="104" width="213" height="154" rx="9" fill="#f3f6fa" stroke="#8599ac" stroke-width="2"/>
+        <path d="M238 134h102M238 159h78" stroke="#334d6b" stroke-width="7"/>
+        <rect x="235" y="203" width="67" height="35" rx="5" fill="#ab4546"/><rect x="321" y="203" width="85" height="35" rx="5" fill="#235aa0"/>
+        SVG;
+        return $this->VisualizationDesignerColorGuide(
+            $ipsView,
+            $style,
+            'Calendar with an event and an open dialog. Calendar stripes keep the colors of their sources.',
+            $drawing,
+            $ipsView ? static::IPSVIEW_DESIGNER_AREAS : static::TILE_DESIGNER_AREAS
+        );
     }
 }
