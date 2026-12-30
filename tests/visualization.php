@@ -593,7 +593,7 @@ assertVisualization(
 );
 
 assertVisualization(
-    str_contains($moduleSource, 'return $this->renderCalendarHtml($this->buildTileBootstrapState(), false);')
+    str_contains($moduleSource, '$this->VisuToolkitTileHTML($this->renderCalendarHtml($this->buildTileBootstrapState(), false))')
         && str_contains($moduleSource, 'private function buildTileBootstrapState(): array')
         && str_contains($moduleSource, "'events'      => []")
         && str_contains($script, 'void ensureVisibleRangeLoaded();')

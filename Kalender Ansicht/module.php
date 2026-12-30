@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../libs/helper/VisuToolkitHelper.php';
+
 require_once __DIR__ . '/../libs/helper/DebugFlowHelper.php';
 
 use Burki24\SymconModuleHelper\ConfigurationFormHelper;
@@ -28,14 +30,21 @@ require_once __DIR__ . '/../libs/helper/VisualizationThemeHelper.php';
 
 class CalendarView extends IPSModuleStrict
 {
+    use \Burki24\SymconModuleHelper\VisuToolkitHelper;
+
     use \Burki24\SymconModuleHelper\DebugFlowHelper;
 
     use ConfigurationFormHelper;
     use IPSViewHTMLPageHelper;
-    use IPSViewStyleConfigurationHelper;
+    use IPSViewStyleConfigurationHelper {
+        IPSViewCustomStyle as private LocalIPSViewCustomStyle;
+    }
     use VariableHelper;
     use VisualizationAssetHelper;
     use VisualizationThemeHelper;
+
+    protected const VISU_TOOLKIT_ROLES = ['info', 'error'];
+    protected const VISU_TOOLKIT_IPSVIEW_ROLES = ['info', 'error'];
 
     private const CALENDAR_MODULE_ID = '{227B63E4-4223-316B-76E9-FD3849689562}';
     private const CALENDAR_ACCOUNT_MODULE_ID = '{966D6119-7FF3-5CA5-06C3-536FBF8100C4}';
@@ -114,6 +123,7 @@ class CalendarView extends IPSModuleStrict
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
             parent::Create();
+            $this->RegisterVisuToolkitProperties();
 
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
             $this->RegisterPropertyString('Calendars', '[]');
@@ -224,6 +234,14 @@ class CalendarView extends IPSModuleStrict
                 unset($element);
                 $this->InsertIPSViewHTMLPageFormItems($form['elements']);
                 $this->InsertIPSViewStyleFormItems($form['elements'], colorWidth: '220px');
+                foreach ($form['elements'] as &$section) {
+                    if (($section['caption'] ?? '') === 'Display options') {
+                        array_push($section['items'], ...$this->VisuToolkitFormItems(false));
+                    } elseif (($section['caption'] ?? '') === 'IPSView') {
+                        array_push($section['items'], ...$this->VisuToolkitFormItems(true, $section['items']));
+                    }
+                }
+                unset($section);
             }
 
             return $debugFlowResult = $this->EncodeConfigurationForm($form);
@@ -381,6 +399,7 @@ class CalendarView extends IPSModuleStrict
                 $this->storeCalendarSelectionBackup($configured);
             }
             $this->RegisterMessage(0, IPS_KERNELSTARTED);
+            $this->ApplyVisuToolkit();
             $this->RegisterIPSViewStyleMediaMessages();
             $this->SetTimerInterval('InitializationTimer', 0);
             $this->SetTimerInterval('InitializationRefreshTimer', 0);
@@ -425,6 +444,9 @@ class CalendarView extends IPSModuleStrict
             foreach ($this->GetMessageList() as $senderId => $messageIds) {
                 foreach ($messageIds as $messageId) {
                     if ((int) $senderId === 0 && (int) $messageId === IPS_KERNELSTARTED) {
+                        continue;
+                    }
+                    if (in_array($senderId, $this->VisuToolkitReferences(), true)) {
                         continue;
                     }
                     $this->UnregisterMessage($senderId, $messageId);
@@ -515,6 +537,9 @@ class CalendarView extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__, ['Quelle' => $SenderID, 'Nachricht' => $Message]);
         try {
+            if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+                return;
+            }
             if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
                 $this->WriteAttributeInteger('InitializationRefreshAttempts', 0);
                 $this->SetTimerInterval('InitializationRefreshTimer', 0);
@@ -553,7 +578,7 @@ class CalendarView extends IPSModuleStrict
         $debugFlowFailed = false;
         $this->DebugFlowStart(__FUNCTION__, __LINE__);
         try {
-            return $debugFlowResult = $this->renderCalendarHtml($this->buildTileBootstrapState(), false);
+            return $debugFlowResult = $this->VisuToolkitTileHTML($this->renderCalendarHtml($this->buildTileBootstrapState(), false));
         } catch (\Throwable $debugFlowException) {
             $debugFlowFailed = true;
             $this->DebugFlowException(__FUNCTION__, __LINE__, $debugFlowException);
@@ -1837,7 +1862,7 @@ class CalendarView extends IPSModuleStrict
                 : max(50, min(200, $this->ReadPropertyInteger('TileFontScale'))) . '%',
             'title'              => $this->Translate('Calendar'),
             'visualizationTheme' => $this->VisualizationThemeCSS(),
-            'ipsViewStyle'       => $ipsView ? $this->IPSViewStyleCSSVariables(':root') : '',
+            'ipsViewStyle'       => $ipsView ? $this->IPSViewStyleCSSVariables(':root') . $this->VisuToolkitStatusCSS(true) : '',
             'state'              => $state,
             'runtime'            => $runtime,
             'translations'       => $translations,
@@ -3960,5 +3985,19 @@ class CalendarView extends IPSModuleStrict
             ['type' => 'toast', 'level' => $level, 'message' => $message],
             JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
         ));
+    }
+
+    /** Apply inherited roles before native colors and contrast are derived. */
+    private function IPSViewCustomStyle(): array
+    {
+        return $this->VisuToolkitIPSViewStyle($this->LocalIPSViewCustomStyle());
+    }
+
+    /** Refresh stored output independently of the open tile and its interaction state. */
+    private function RefreshVisuToolkitPages(bool $tile, bool $ipsView): void
+    {
+        if ($ipsView && $this->IsIPSViewHTMLPageEnabled() && $this->isRuntimeReady()) {
+            $this->RegenerateIPSViewHTML();
+        }
     }
 }

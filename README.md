@@ -57,6 +57,8 @@ Die ausführlichen Einstellungen der Anbieter sind in der Dokumentation des
 [Kalender Kontos](Kalender%20Konto) beschrieben.
 
 ## IPSView-Stile
+
+Die Kalenderansicht kann passende Statusfarben optional aus einer Visu Zentrale des Visu Toolkits übernehmen. Eigene Farben haben Vorrang. Ohne Verknüpfung bleibt die Darstellung unverändert.
 <img width="1391" height="1131" alt="image" src="https://github.com/user-attachments/assets/d1b24f92-431e-4842-93ce-8307e7f8110e" />
 
 Die **Kalender Ansicht** verwendet für die optionale IPSView-Ausgabe das zentrale
