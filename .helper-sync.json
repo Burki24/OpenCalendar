@@ -51,6 +51,9 @@
         },
         "DebugFlowHelper": {
             "target": "libs/helper/DebugFlowHelper.php"
+        },
+        "VisuToolkitHelper": {
+            "target": "libs/helper/VisuToolkitHelper.php"
         }
     }
 }
