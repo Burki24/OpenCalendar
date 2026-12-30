@@ -4483,7 +4483,7 @@ assertTrueValue(
     is_string($viewModuleSource)
         && str_contains($viewModuleSource, 'use Burki24\\SymconModuleHelper\\IPSViewStyleConfigurationHelper;')
         && str_contains($viewModuleSource, "require_once __DIR__ . '/../libs/helper/IPSViewStyleConfigurationHelper.php';")
-        && str_contains($viewModuleSource, 'use IPSViewStyleConfigurationHelper;')
+        && str_contains($viewModuleSource, 'use IPSViewStyleConfigurationHelper {')
         && str_contains($viewModuleSource, '$this->RegisterIPSViewStyleProperties();')
         && str_contains($viewModuleSource, '$this->InsertVisualizationDesigners(')
         && str_contains($viewModuleSource, '$this->IPSViewStyleRootFontSize()')

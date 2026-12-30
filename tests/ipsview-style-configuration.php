@@ -132,7 +132,7 @@ assertIPSViewStyleConfiguration(
 assertIPSViewStyleConfiguration(
     str_contains($moduleSource, 'use Burki24\\SymconModuleHelper\\IPSViewStyleConfigurationHelper;')
         && str_contains($moduleSource, "require_once __DIR__ . '/../libs/helper/IPSViewStyleConfigurationHelper.php';")
-        && str_contains($moduleSource, 'use IPSViewStyleConfigurationHelper;')
+        && str_contains($moduleSource, 'use IPSViewStyleConfigurationHelper {')
         && !str_contains($moduleSource, 'use Burki24\\SymconModuleHelper\\IPSViewStyleHelper;'),
     'Calendar View must use IPSViewStyleConfigurationHelper as its shared IPSView style layer.'
 );

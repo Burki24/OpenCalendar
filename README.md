@@ -154,6 +154,8 @@ Die ausführlichen Einstellungen der Anbieter sind in der Dokumentation des
 
 ## IPSView-Stile
 
+Die Kalenderansicht kann passende Statusfarben optional aus einer Visu Zentrale des Visu Toolkits übernehmen. Eigene Farben haben Vorrang. Ohne Verknüpfung bleibt die Darstellung unverändert.
+
 ![Beispiel der IPSView-Stilkonfiguration mit Farben, Schrift und Effekten](docs/images/opencalendar-ipsview-configuration-combined.png)
 
 Die Abbildung zeigt eine Beispielkonfiguration. Maßgeblich für die verfügbaren

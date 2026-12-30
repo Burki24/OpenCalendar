@@ -13,6 +13,8 @@
 
 ## Neu
 
+- Die Kalenderansicht kann passende Statusfarben optional aus einer Visu Zentrale des Visu Toolkits übernehmen. Eigene Farben haben Vorrang.
+
 - Die Kalenderansicht erhält einen Kachel- und einen IPSView-Designer mit Farbkarten. Kalenderfarben und bestehende Skalierung bleiben erhalten.
 
 - Die Discovery-Instanz **Kalender Einrichtung** führt nun auch zusätzliche

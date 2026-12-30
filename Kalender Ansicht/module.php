@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../libs/helper/VisuToolkitHelper.php';
+
 use IPSKalender\CalendarAttachmentPolicy;
 use IPSKalender\CalendarAttachmentTransport;
 
@@ -37,13 +39,20 @@ require_once __DIR__ . '/../libs/helper/VisualizationThemeConfigurationHelper.ph
 
 class CalendarView extends IPSModuleStrict
 {
+    use \Burki24\SymconModuleHelper\VisuToolkitHelper;
+
     use ConfigurationFormHelper;
     use DebugHelper;
     use IPSViewHTMLPageHelper;
-    use IPSViewStyleConfigurationHelper;
+    use IPSViewStyleConfigurationHelper {
+        IPSViewCustomStyle as private LocalIPSViewCustomStyle;
+    }
     use VariableHelper;
     use VisualizationAssetHelper;
     use VisualizationThemeConfigurationHelper;
+
+    protected const VISU_TOOLKIT_ROLES = ['info', 'error'];
+    protected const VISU_TOOLKIT_IPSVIEW_ROLES = ['info', 'error'];
 
     protected const TILE_DESIGNER_AREAS = [
         'Text'        => [180, 148, 'Event text and dialog content'],
@@ -145,6 +154,7 @@ class CalendarView extends IPSModuleStrict
     public function Create(): void
     {
         parent::Create();
+        $this->RegisterVisuToolkitProperties();
 
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
         $this->RegisterPropertyString('Calendars', '[]');
@@ -245,6 +255,7 @@ class CalendarView extends IPSModuleStrict
             $this->InsertVisualizationDesigners($form['elements'], $this->DesignerGuide(...));
         }
 
+        $form = $this->VisuToolkitForm($form);
         return $this->EncodeConfigurationForm($form);
     }
 
@@ -380,6 +391,7 @@ class CalendarView extends IPSModuleStrict
             $this->storeCalendarSelectionBackup($configured);
         }
         $this->RegisterMessage(0, IPS_KERNELSTARTED);
+        $this->ApplyVisuToolkit();
         $this->RegisterIPSViewStyleMediaMessages();
         $this->SetTimerInterval('InitializationTimer', 0);
         $this->SetTimerInterval('InitializationRefreshTimer', 0);
@@ -413,6 +425,9 @@ class CalendarView extends IPSModuleStrict
         foreach ($this->GetMessageList() as $senderId => $messageIds) {
             foreach ($messageIds as $messageId) {
                 if ((int) $senderId === 0 && (int) $messageId === IPS_KERNELSTARTED) {
+                    continue;
+                }
+                if (in_array($senderId, $this->VisuToolkitReferences(), true)) {
                     continue;
                 }
                 $this->UnregisterMessage($senderId, $messageId);
@@ -453,6 +468,9 @@ class CalendarView extends IPSModuleStrict
      */
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
+        if ($this->HandleVisuToolkitMessage($SenderID, $Message)) {
+            return;
+        }
         if ($SenderID === 0 && $Message === IPS_KERNELSTARTED) {
             $this->WriteAttributeInteger('InitializationRefreshAttempts', 0);
             $this->SetTimerInterval('InitializationRefreshTimer', 0);
@@ -480,7 +498,7 @@ class CalendarView extends IPSModuleStrict
      */
     public function GetVisualizationTile(): string
     {
-        return $this->renderCalendarHtml($this->buildTileBootstrapState(), false);
+        return $this->VisuToolkitTileHTML($this->renderCalendarHtml($this->buildTileBootstrapState(), false));
     }
 
     /**
@@ -1573,7 +1591,7 @@ class CalendarView extends IPSModuleStrict
                 : max(50, min(200, $this->ReadPropertyInteger('TileFontScale'))) . '%',
             'title'              => $this->Translate('Calendar'),
             'visualizationTheme' => $this->VisualizationThemeCSS(),
-            'ipsViewStyle'       => $ipsView ? $this->IPSViewStyleCSSVariables(':root') : '',
+            'ipsViewStyle'       => $ipsView ? $this->IPSViewStyleCSSVariables(':root') . $this->VisuToolkitStatusCSS(true) : '',
             'state'              => $state,
             'runtime'            => $runtime,
             'translations'       => $translations,
@@ -4021,5 +4039,19 @@ class CalendarView extends IPSModuleStrict
             $drawing,
             $ipsView ? static::IPSVIEW_DESIGNER_AREAS : static::TILE_DESIGNER_AREAS
         );
+    }
+
+    /** Apply inherited roles before native colors and contrast are derived. */
+    private function IPSViewCustomStyle(): array
+    {
+        return $this->VisuToolkitIPSViewStyle($this->LocalIPSViewCustomStyle());
+    }
+
+    /** Refresh stored output independently of the open tile and its interaction state. */
+    private function RefreshVisuToolkitPages(bool $tile, bool $ipsView): void
+    {
+        if ($ipsView && $this->IsIPSViewHTMLPageEnabled() && $this->isRuntimeReady()) {
+            $this->RegenerateIPSViewHTML();
+        }
     }
 }

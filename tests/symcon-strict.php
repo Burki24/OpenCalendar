@@ -226,7 +226,7 @@ assertSymconStrict(
     'The calendar view must use VisualizationThemeConfigurationHelper.'
 );
 assertSymconStrict(
-    str_contains($viewSource, 'use IPSViewStyleConfigurationHelper;')
+    str_contains($viewSource, 'use IPSViewStyleConfigurationHelper {')
         && str_contains($viewSource, '$this->RegisterIPSViewStyleProperties()')
         && str_contains($viewSource, '$this->InsertVisualizationDesigners(')
         && str_contains($viewSource, '$this->IPSViewStyleRootFontSize()')
