@@ -1081,7 +1081,7 @@ assertVisualization(
         && preg_match('/#calendar-app\s*\{[^}]*background:\s*var\(--cal-view-background\);/s', $style) === 1
         && !preg_match('/#calendar-app\s*\{[^}]*background:\s*var\(--cal-page-background\);/s', $style)
         && str_contains($style, '--cal-card: var(--ipsview-role-page-background);')
-        && str_contains($style, 'color: var(--cal-text-active, var(--cal-text));')
+        && str_contains($style, 'color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));')
         && str_contains($style, 'color: var(--cal-text-inactive);')
         && str_contains($style, 'color: var(--cal-label-text);')
         && str_contains($style, 'color: var(--cal-icon);'),

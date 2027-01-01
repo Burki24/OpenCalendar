@@ -39,6 +39,12 @@ final class ToolkitCalendarView extends CalendarView
 
 final class CalendarVisuCore extends IPSModuleStrict
 {
+    public function Create(): void
+    {
+        parent::Create();
+        $this->RegisterPropertyInteger('Visualization', 0);
+    }
+
     public function ApplyChanges(): void
     {
         parent::ApplyChanges();
@@ -59,8 +65,13 @@ $modules[$coreModule] = array_replace($modules[$viewModule], [
     'Class' => CalendarVisuCore::class, 'ModuleID' => $coreModule, 'ModuleName' => 'Visu Core'
 ]);
 $modules[$viewModule]['Class'] = ToolkitCalendarView::class;
+$tileModule = '{B5B875BB-9B76-45FD-4E67-2607E45B3AC4}';
+$modules[$tileModule] = array_replace($modules[$coreModule], ['ModuleID' => $tileModule, 'ModuleName' => 'Tile Visualization']);
 $metadata->setValue(null, $modules);
+$visualization = IPS_CreateInstance($tileModule);
+IPS_ApplyChanges($visualization);
 $core = IPS_CreateInstance($coreModule);
+IPS_SetProperty($core, 'Visualization', $visualization);
 IPS_ApplyChanges($core);
 $colors[$core] = [
     'version' => 1,
@@ -113,8 +124,8 @@ IPS_SetProperty($id, 'IPSViewVisuToolkitColorSource', $core);
 IPS_SetProperty($id, 'EnableIPSView', true);
 IPS_ApplyChanges($id);
 $controls = $form();
-foreach (['VisuToolkitColorSource', 'IPSViewVisuToolkitColorSource'] as $name) {
-    checkCalendarColors(in_array($core, array_column($controls[$name]['options'], 'value'), true), 'Missing source selector ' . $name);
+foreach (['VisuToolkitDesignSelection', 'IPSViewVisuToolkitDesignSelection'] as $name) {
+    checkCalendarColors(in_array([$core, true], array_map(static fn (array $option): array => array_column($option['value'], 'value'), $controls[$name]['options']), true), 'Missing source selector ' . $name);
 }
 checkCalendarColors(!$controls['IPSViewStyleAccentColor']['enabled'], 'An inherited field is editable.');
 checkCalendarColors(str_contains($page(), '--ipsview-accent: #894CC1;'), 'Native IPSView accent was not inherited.');
@@ -125,6 +136,20 @@ foreach ([$tile(), $page()] as $html) {
     }
 }
 
+$colors[$core]['design'] = ['accentColor' => '#00CDAB', 'onAccentColor' => '#FFFFFF', 'defaultCardColor' => '#FFFFFF', 'onDefaultCardColor' => '#000000'];
+IPS_SetProperty($id, 'VisuToolkitUseDesign', true);
+IPS_SetProperty($id, 'IPSViewVisuToolkitUseDesign', true);
+IPS_ApplyChanges($id);
+checkCalendarColors(str_contains($tile(), '--visu-toolkit-design-accent:#00CDAB;'), 'Design accent missing from the tile.');
+checkCalendarColors(str_contains($page(), '--visu-toolkit-selection-text:#FFFFFF;'), 'Preserve supplied text by default.');
+IPS_SetProperty($id, 'IPSViewAutoSelectionContrast', true);
+IPS_ApplyChanges($id);
+checkCalendarColors(str_contains($page(), '--visu-toolkit-selection-text:#000000;'), 'Correct low contrast in IPSView.');
+checkCalendarColors(str_contains($tile(), '--visu-toolkit-on-accent:#FFFFFF;'), 'Keep the tile independent.');
+IPS_SetProperty($id, 'VisuToolkitUseDesign', false);
+IPS_SetProperty($id, 'IPSViewVisuToolkitUseDesign', false);
+IPS_ApplyChanges($id);
+checkCalendarColors(!str_contains($tile() . $page(), '--visu-toolkit-design-accent:'), 'Release selection colors in palette mode.');
 $view->preparePage();
 $variable = IPS_GetObjectIDByIdent('IPSViewCalendar', $id);
 $colors[$core]['roles']['task'] = '#ABCDEF';
