@@ -12,6 +12,10 @@ OpenCalendar ist eine Anwendung für Symcon, mit der Nutzer ihre Online-Kalender
 ![OpenCalendar: Kalender und Aufgaben in der Symcon-Kachelvisualisierung und in IPSView](docs/images/opencalendar-readme-hero-design-v2.png)
 
 Die gefundenen Kalender können einzeln synchronisiert, in einer gemeinsamen Kachel angezeigt und optional als interaktive HTML-Seite in IPSView verwendet werden.
+Nach einem Neustart oder einer Konfigurationsänderung zeigt die Kalender Ansicht
+zunächst die verfügbaren Daten an. Sobald alle ausgewählten aktiven Kalender
+startbereit sind, aktualisiert sie Kachel und IPSView erneut.
+
 Für einzelne Termine mit Uhrzeit können in Kachel und IPSView zusätzliche Termine
 vor und nach dem Haupttermin im selben Kalender erstellt werden. Sie bleiben
 wahlweise unabhängig oder folgen Änderungen und bestätigten Löschungen des
