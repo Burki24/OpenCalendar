@@ -23,7 +23,7 @@ The files in this directory are vendored from
 | `PersistentJsonCacheHelper.php` | 1.0.1 | `e048ce434b80f396e1821fdfba65982ad6c02123c50a2e335c6d436d0aa3ae38` |
 | `SymconOAuthHelper.php` | 1.0.0 | `d9053bfd083a581b96f8526cbb05e8568a6ad24a81cafa3e9b05108343bf2a65` |
 | `VariableHelper.php` | 1.2.0 | `43b205a2ca87553a3a59a9e94f1c5c72fc4643cebedb080a9706139d98b30624` |
-| `VisuToolkitHelper.php` | 1.2.1 | `5a6f27943dfb754abb7afa8af990e97563b06453e055afde2c94bf0dfdccbecd` |
+| `VisuToolkitHelper.php` | 1.3.0 | `e35c8821a4ce6bbfa92256324f4ad3cd8230f5e64fa2ab029bf63df23b0c2378` |
 | `VisualizationThemeConfigurationHelper.php` | 1.1.0 | `129dbba3d5346893c9f2d9cce5b1d43996c604b20c55d639018a27a9f654158b` |
 | `VisualizationThemeHelper.php` | 1.2.0 | `96e0683fa45b55de5731cf5c62710ef611dbea2bca211c9b3be2c2a5a3da27a3` |
 | `SVGPreviewHelper.php` | 1.0.0 | `14313a55020df27931e1ffe071fa599a39152493c6305ab2ef5322922981817b` |
