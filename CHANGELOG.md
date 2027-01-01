@@ -2,6 +2,11 @@
 
 ## Korrigiert
 
+- Die Kalender Ansicht erkennt startbereite Kalender und aktualisiert
+  Kachel und IPSView nach dem Start oder einer Konfigurationsänderung ohne
+  die bisherige Wartezeit von bis zu 30 Sekunden. Ungültige Statuswerte
+  gelten nicht als Startbestätigung.
+
 - Puffertermine lassen sich aus Kachel und IPSView auch dann anlegen, wenn die
   übermittelten Uhrzeiten Millisekunden enthalten.
 - Das Löschen eines nur in Symcon gespeicherten Puffertermins entfernt seine

@@ -319,6 +319,12 @@ IPSKAL_SetAnniversary(12345, $series, 'birthday', '1993-07-20');
 Termins erneut und liefert den normalisierten Termin einschließlich der für
 Schreibvorgänge relevanten Felder wie dem aktuellen ETag.
 
+`IPSKAL_GetCalendarStatus()` gibt im JSON-Feld `runtimeReady` einen booleschen
+Wert zurück. Er ist `true`, wenn der Symcon-Kernel bereit ist und die
+Kalenderinstanz ihre Laufzeitfunktionen freigegeben hat. Nach dem Übernehmen
+der Konfiguration ist er bis zur Initialisierung `false`. Für den Erfolg der
+Synchronisation sind `lastSynchronization` und `lastError` maßgeblich.
+
 `IPSKAL_GetCalendarStatus()` liefert neben Synchronisations- und Zählerinformationen
 auch `calendarColor`, `canWrite`, `timezone`, die Serienfähigkeiten,
 `maxReminders`, `canUseDefaultReminder`, `canCreateWithDefaultReminder`,
