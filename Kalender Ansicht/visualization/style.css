@@ -14,7 +14,7 @@
     --cal-border: var(--symc-border);
     --cal-surface: var(--symc-surface);
     --cal-surface-hover: var(--symc-surface-hover);
-    --cal-accent: var(--visu-toolkit-violet, var(--symc-accent));
+    --cal-accent: var(--visu-toolkit-design-accent, var(--visu-toolkit-violet, var(--symc-accent)));
     --cal-accent-contrast: var(--symc-background);
     --cal-information: var(--visu-toolkit-info, var(--symc-info));
     --cal-information-soft: color-mix(in srgb, var(--cal-information) 18%, transparent);
@@ -209,16 +209,16 @@ a.secondary-button:focus-visible {
 .quick-view-button { flex: 0 0 auto; font-size: .8em; font-weight: 700; }
 .quick-view-button.active {
     border-color: var(--cal-accent);
-    background: var(--cal-gradient-accent);
-    color: var(--cal-text-active, var(--cal-text));
+    background: var(--visu-toolkit-selection, var(--cal-gradient-accent));
+    color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));
 }
 
 .calendar-filter-icon { width: 17px; height: 17px; fill: currentColor; }
 .fullscreen-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #calendar-filter-button.filter-active {
     border-color: var(--cal-accent);
-    background: var(--cal-gradient-accent);
-    color: var(--cal-text-active, var(--cal-text));
+    background: var(--visu-toolkit-selection, var(--cal-gradient-accent));
+    color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));
 }
 
 .view-selector-button {
@@ -228,8 +228,8 @@ a.secondary-button:focus-visible {
     min-height: 32px;
     padding: 5px 9px;
     border-color: var(--cal-accent);
-    background: var(--cal-gradient-accent);
-    color: var(--cal-text-active, var(--cal-text));
+    background: var(--visu-toolkit-selection, var(--cal-gradient-accent));
+    color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));
     font-size: .78em;
     font-weight: 650;
     white-space: nowrap;
@@ -667,7 +667,7 @@ html.ipsview-mode .multi-day-timeline-grid {
     border: 0;
     border-radius: 50%;
     background: var(--cal-accent);
-    color: var(--cal-accent-contrast);
+    color: var(--visu-toolkit-on-accent, var(--cal-accent-contrast));
     box-shadow: var(--cal-shadow);
     cursor: pointer;
     font-size: 1.45em;
@@ -1039,8 +1039,8 @@ html.ipsview-mode #event-dialog .dialog-actions {
 }
 .recurrence-weekday-grid input:checked + span {
     border-color: var(--cal-accent);
-    background: var(--cal-gradient-accent);
-    color: var(--cal-text-active, var(--cal-text));
+    background: var(--visu-toolkit-selection, var(--cal-gradient-accent));
+    color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));
     font-weight: 650;
 }
 .recurrence-weekday-grid input:focus-visible + span {
@@ -1121,8 +1121,8 @@ html.ipsview-mode .event-details-dialog { --dialog-width: 840px; }
 html.ipsview-mode .view-selector-option { min-height: 48px; padding: 10px 13px; }
 .view-selector-option.active {
     border-color: var(--cal-accent);
-    background: var(--cal-gradient-accent);
-    color: var(--cal-text-active, var(--cal-text));
+    background: var(--visu-toolkit-selection, var(--cal-gradient-accent));
+    color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text)));
     font-weight: 650;
 }
 .view-selector-option.active .view-selector-option-period { color: inherit; opacity: .82; }
@@ -1189,7 +1189,7 @@ html.ipsview-mode .view-selector-option { min-height: 48px; padding: 10px 13px; 
 #event-dialog .dialog-actions-start, #event-dialog .dialog-actions-end { min-width: 0; max-width: 100%; }
 #event-dialog .dialog-actions button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .primary-button, .secondary-button, .danger-button { min-height: 36px; padding: 7px 12px; }
-.primary-button { border-color: var(--cal-accent); background: var(--cal-gradient-accent); color: var(--cal-text-active, var(--cal-text)); }
+.primary-button { border-color: var(--cal-accent); background: var(--visu-toolkit-selection, var(--cal-gradient-accent)); color: var(--visu-toolkit-selection-text, var(--cal-text-active, var(--cal-text))); }
 .danger-button { border-color: color-mix(in srgb, var(--cal-danger) 60%, transparent); background: var(--cal-danger-soft); color: var(--cal-danger); }
 .danger-button:hover { background: var(--cal-danger); color: var(--cal-danger-contrast); }
 .oc-dialog button:focus-visible,

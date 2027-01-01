@@ -51,6 +51,8 @@ class CalendarView extends IPSModuleStrict
     use VisualizationAssetHelper;
     use VisualizationThemeConfigurationHelper;
 
+    protected const VISU_TOOLKIT_DESIGN_OUTPUTS = ['tile', 'ipsview'];
+    protected const VISU_TOOLKIT_SELECTION_OUTPUTS = ['tile', 'ipsview'];
     protected const VISU_TOOLKIT_ROLES = ['info', 'error'];
     protected const VISU_TOOLKIT_IPSVIEW_ROLES = ['info', 'error'];
     protected const VISU_TOOLKIT_BINDINGS = [
@@ -4063,6 +4065,9 @@ class CalendarView extends IPSModuleStrict
                 'violet'  => 'Primary actions and selection'
             ];
             foreach ($this->VisuToolkitColors($ipsView) as $key => $color) {
+                if ($key === 'violet' && method_exists($this, 'VisuToolkitSelectionColors') && $this->VisuToolkitSelectionColors($ipsView)) {
+                    continue;
+                }
                 $guide['items'][] = [
                     'type'    => 'Label',
                     'caption' => $this->VisuToolkitColorLabel($key) . ' · ' . $color . ' — ' . $this->Translate($uses[$key])

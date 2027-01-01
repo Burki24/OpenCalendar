@@ -13,6 +13,10 @@
 
 ## Neu
 
+- Bei vollständiger Designübernahme aus dem Visu Toolkit hat die Akzentfarbe
+  für Auswahl und Fokus Vorrang. Die automatische Textkorrektur für die Auswahl
+  lässt sich je Ausgabe einschalten und ist zunächst deaktiviert.
+
 - Die Kalenderansicht kann alle acht Farbrollen und den violetten Akzent aus dem Visu Toolkit getrennt für Kachel und IPSView übernehmen. Bestehende Statusverknüpfungen sowie Kalender- und Terminfarben bleiben erhalten.
 
 - Die Kalenderansicht erhält einen Kachel- und einen IPSView-Designer mit Farbkarten. Kalenderfarben und bestehende Skalierung bleiben erhalten.
