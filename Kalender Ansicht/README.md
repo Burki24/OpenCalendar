@@ -399,11 +399,9 @@ dabei nicht übertragen.
 
 ## Einstellungen
 
-**Farben aus Visu Toolkit.** Wähle im **Kachel-Designer** oder **IPSView-Designer** die Gestaltungsquelle. Bei mehreren Visu Zentralen wählst du die gewünschte Instanz. Speichere die Einstellungen. Kachel und IPSView sind unabhängig. Für IPSView gilt die Übernahme nur beim benutzerdefinierten Stil. Ohne kompatible Zentrale und ohne bestehende Verknüpfung bleibt die Auswahl ausgeblendet.
+[Visu Toolkit einrichten und Gestaltungsquelle wählen](../README.md#visu-toolkit)
 
-Wähle unter **Gestaltungsquelle** die eigenen Einstellungen, nur die Farben
-oder **Vollständiges Design aus Visu Toolkit übernehmen**. Dafür benötigt
-die Visu Zentrale ab Toolkit 1.5 eine Kachelvisualisierung mit eigenem Design.
+Öffne den **Kachel-Designer** oder den **IPSView-Designer**. Wähle unter **Gestaltungsquelle** die Zentrale und den gewünschten Umfang. Speichere mit **Übernehmen**. Beide Ausgaben sind unabhängig. Für IPSView gilt die Übernahme nur beim benutzerdefinierten Stil.
 Die Akzentfarbe hat bei Auswahl und Fokus Vorrang. Fehlt sie, bleibt die
 bisherige Farbzuordnung erhalten.
 
