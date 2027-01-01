@@ -19,6 +19,21 @@ geraten und fehlgeschlagene Schreibzugriffe nicht automatisch wiederholt.
 - mindestens eine über den Kalender Konfigurator angelegte **Kalender**-Instanz
 - für IPSView ein HTML-Box-Steuerelement mit Browser-Renderer
 
+## Startverhalten
+
+Nach dem Übernehmen der Konfiguration oder einem Symcon-Neustart startet
+die Ansicht nach fünf Sekunden mit den verfügbaren Daten. Eine Sekunde später
+prüft sie, ob alle ausgewählten aktiven Kalender startbereit sind. Die Ansicht
+überspringt deaktivierte oder fehlende Kalender und Verweise auf andere Module.
+Sobald alle übrigen Kalender bereit sind, aktualisiert die Ansicht Kachel und
+IPSView erneut und beendet die Prüfung.
+
+Bei ausstehender Initialisierung oder ungültiger Statusantwort prüft die
+Ansicht im Sekundentakt weiter. Spätestens nach der 30. Prüfung aktualisiert
+sie beide Ausgaben mit den verfügbaren Daten. Ein Debug-Hinweis meldet dann
+noch ausstehende Kalender. Die Startbereitschaft bestätigt keine erfolgreiche
+Synchronisation mit dem Anbieter.
+
 ## Schnellstart für die Kachelvisualisierung
 
 1. Über **Instanz hinzufügen** eine Instanz **Kalender Ansicht** erstellen.
