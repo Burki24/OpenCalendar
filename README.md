@@ -154,7 +154,7 @@ Die ausführlichen Einstellungen der Anbieter sind in der Dokumentation des
 
 ## IPSView-Stile
 
-Die Kalenderansicht kann alle acht Farbrollen und den violetten Akzent aus dem Visu Toolkit getrennt für Kachel und IPSView übernehmen. Bestehende Statusverknüpfungen sowie Kalender- und Terminfarben bleiben erhalten.
+Die Kalenderansicht kann alle acht Farbrollen und das Design aus dem Visu Toolkit getrennt für Kachel und IPSView übernehmen. Bestehende Statusverknüpfungen sowie Kalender- und Terminfarben bleiben erhalten.
 
 ![Beispiel der IPSView-Stilkonfiguration mit Farben, Schrift und Effekten](docs/images/opencalendar-ipsview-configuration-combined.png)
 

@@ -4475,7 +4475,7 @@ assertTrueValue(
         && is_string($viewTemplateSource)
         && is_string($viewStyleSource)
         && str_contains($viewTemplateSource, '{{VISUALIZATION_THEME}}')
-        && str_contains($viewStyleSource, '--cal-accent: var(--visu-toolkit-violet, var(--symc-accent));')
+        && str_contains($viewStyleSource, '--cal-accent: var(--visu-toolkit-design-accent, var(--visu-toolkit-violet, var(--symc-accent)));')
         && str_contains($viewStyleSource, '--cal-card: var(--symc-background);'),
     'The calendar view must consume the shared Symcon visualization theme.'
 );
