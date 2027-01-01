@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+require_once (getenv('SYMCON_MODULE_CI_ROOT') ?: dirname(__DIR__, 2) . '/Symcon_ModuleCI') . '/php-tests/scripts/VisuToolkitCheck.php';
+VisuToolkitCheck::colors(dirname(__DIR__));
+
 require_once __DIR__ . '/stubs/autoload.php';
 
 IPS\Kernel::reset();
@@ -123,6 +126,7 @@ checkCalendarColors(!preg_match($automatic, $page()), 'Tile selection leaked int
 IPS_SetProperty($id, 'IPSViewVisuToolkitColorSource', $core);
 IPS_SetProperty($id, 'EnableIPSView', true);
 IPS_ApplyChanges($id);
+VisuToolkitCheck::form(json_decode($view->GetConfigurationForm(), true, 512, JSON_THROW_ON_ERROR)['elements'], $core);
 $controls = $form();
 foreach (['VisuToolkitDesignSelection', 'IPSViewVisuToolkitDesignSelection'] as $name) {
     checkCalendarColors(in_array([$core, true], array_map(static fn (array $option): array => array_column($option['value'], 'value'), $controls[$name]['options']), true), 'Missing source selector ' . $name);

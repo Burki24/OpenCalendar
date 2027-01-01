@@ -42,7 +42,7 @@ jobs:
           echo "user-id=$(gh api "/users/${{ steps.app-token.outputs.app-slug }}[bot]" --jq .id)" >> "$GITHUB_OUTPUT"
 
       - name: Run shared module tests
-        uses: Burki24/Symcon_ModuleCI/php-tests@v1.0.0
+        uses: Burki24/Symcon_ModuleCI/php-tests@v1.3.0
         with:
           php-version: '8.5'
           php-extensions: curl, dom
