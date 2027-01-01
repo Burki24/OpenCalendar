@@ -1,0 +1,41 @@
+Kalender Ansicht/module.php | #1b3959 | 2
+Kalender Ansicht/module.php | #235aa0 | 1
+Kalender Ansicht/module.php | #2971aa | 1
+Kalender Ansicht/module.php | #2ca6a4 | 1
+Kalender Ansicht/module.php | #334d6b | 1
+Kalender Ansicht/module.php | #456 | 1
+Kalender Ansicht/module.php | #4f8ef7 | 1
+Kalender Ansicht/module.php | #4fb286 | 1
+Kalender Ansicht/module.php | #516b86 | 1
+Kalender Ansicht/module.php | #7b61ff | 1
+Kalender Ansicht/module.php | #8599ac | 1
+Kalender Ansicht/module.php | #9171cd | 1
+Kalender Ansicht/module.php | #91a9bf | 1
+Kalender Ansicht/module.php | #a5afbe | 1
+Kalender Ansicht/module.php | #a7b3c2 | 1
+Kalender Ansicht/module.php | #ab4546 | 1
+Kalender Ansicht/module.php | #b0bbca | 1
+Kalender Ansicht/module.php | #c3d5ed | 1
+Kalender Ansicht/module.php | #d65db1 | 1
+Kalender Ansicht/module.php | #e09f3e | 1
+Kalender Ansicht/module.php | #e8eef5 | 1
+Kalender Ansicht/module.php | #ef6f6c | 1
+Kalender Ansicht/module.php | #f3f6fa | 1
+Kalender Ansicht/module.php | #fff | 2
+Kalender Ansicht/module.php | 0x7fffffff | 1
+Kalender Ansicht/module.php | 0xffffff | 1
+Kalender Ansicht/visualization/app.js | #000000 | 1
+Kalender Ansicht/visualization/app.js | #ffffff | 1
+Kalender Ansicht/visualization/index.html | #111 | 1
+Kalender Ansicht/visualization/index.html | #fff | 2
+Kalender Ansicht/visualization/index.html | rgba(127, 127, 127, .28) | 1
+Kalender Ansicht/visualization/style.css | #111 | 1
+Kalender Ansicht/visualization/style.css | #111111 | 1
+Kalender Ansicht/visualization/style.css | #f2f2f2 | 1
+Kalender Ansicht/visualization/style.css | #fff | 1
+Kalender Einrichtung/module.php | 0xffffff | 1
+Kalender Konto/module.php | 0x000000 | 1
+Kalender Konto/module.php | 0x4fb286 | 1
+Kalender Konto/module.php | 0xffffff | 1
+Kalender/module.php | 0x4f8ef7 | 1
+Kalender/module.php | 0xffffff | 2
