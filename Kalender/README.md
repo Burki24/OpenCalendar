@@ -139,6 +139,12 @@ $series = IPSKAL_GetRecurringSeries(12345, 'provider-series-id');
 IPSKAL_SetAnniversary(12345, $series, 'birthday', '1993-07-20');
 ```
 
+`IPSKAL_GetCalendarStatus()` gibt im JSON-Feld `runtimeReady` einen booleschen
+Wert zurück. Er ist `true`, wenn der Symcon-Kernel bereit ist und die
+Kalenderinstanz ihre Laufzeitfunktionen freigegeben hat. Nach dem Übernehmen
+der Konfiguration ist er bis zur Initialisierung `false`. Für den Erfolg der
+Synchronisation sind `lastSynchronization` und `lastError` maßgeblich.
+
 `IPSKAL_GetCalendarStatus()` liefert neben Synchronisations- und Zählerinformationen
 auch `calendarColor`, `canWrite`, `timezone`, `canCreateRecurrence`, `canUpdateFollowing`,
 `canUpdateSeries` und `canDeleteSeries`. Die Serienfähigkeiten und die Zeitzone werden aus den vom

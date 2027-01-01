@@ -24,6 +24,10 @@
 
 ## Fixes
 
+- Die Kalender Ansicht überspringt beim Start veraltete Verweise auf andere
+  Module. Ungültige Statuswerte führen nicht mehr dazu, dass die Ansicht
+  die Prüfung der Startbereitschaft vorzeitig beendet.
+
 - Google-Kalender benötigen beim Synchronisieren weniger Abfragen. Bei einem vorübergehenden Abfragelimit wiederholt OpenCalendar den Lesezugriff höchstens einmal. Mit nutzbarem Cache erscheint Status 202 erst nach drei gedrosselten Synchronisationen in Folge. Das Symcon-Meldungslog weist auf das Limit hin.
 
 - Bereits gespeicherte lokale Kalenderfarben im älteren Hexformat bleiben beim Lesen und im Farbformular erhalten, ohne die gespeicherte Einstellung automatisch zu überschreiben.

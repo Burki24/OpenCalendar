@@ -3095,14 +3095,18 @@ class CalendarView extends IPSModuleStrict
                 continue;
             }
             $instanceId = (int) ($row['InstanceID'] ?? 0);
-            if ($instanceId <= 0 || !IPS_InstanceExists($instanceId)
-                || !IPS_GetProperty($instanceId, 'Active')) {
+            if ($instanceId <= 0 || !IPS_InstanceExists($instanceId)) {
                 continue;
             }
 
             try {
+                if ((IPS_GetInstance($instanceId)['ModuleInfo']['ModuleID'] ?? '') !== self::CALENDAR_MODULE_ID
+                    || !IPS_GetProperty($instanceId, 'Active')) {
+                    continue;
+                }
+
                 $status = json_decode(IPSKAL_GetCalendarStatus($instanceId), true, 512, JSON_THROW_ON_ERROR);
-                if (!is_array($status) || !($status['runtimeReady'] ?? false)) {
+                if (!is_array($status) || ($status['runtimeReady'] ?? null) !== true) {
                     return true;
                 }
             } catch (Throwable $exception) {
